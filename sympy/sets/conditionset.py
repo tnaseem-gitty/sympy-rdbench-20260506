@@ -215,10 +215,10 @@ class ConditionSet(Set):
             # we try to be as lenient as possible to allow
             # the dummy symbol to be changed
             base = base.subs(old, new)
+            cond = cond.subs(old, new)  # Ensure condition is also substituted
             if isinstance(new, Symbol):
                 # if the assumptions don't match, the cond
-                # might evaluate or change
-                if (new.assumptions0 == old.assumptions0 or
+                # might evaluate or change                if (new.assumptions0 == old.assumptions0 or
                         len(new.assumptions0) == 1 and
                         old.is_commutative == new.is_commutative):
                     if base != self.base_set:
@@ -229,11 +229,10 @@ class ConditionSet(Set):
                         # subs will be needed to change the dummy
                         return self.func(sym, cond, base)
                     else:
-                        return self.func(new, cond.subs(old, new), base)
+                        return self.func(new, cond, base)
                 raise ValueError(filldedent('''
                     A dummy symbol can only be
-                    replaced with a symbol having the same
-                    assumptions or one having a single assumption
+                    replaced with a symbol having the same                    assumptions or one having a single assumption
                     having the same commutativity.
                 '''))
             # don't target cond: it is there to tell how
@@ -245,11 +244,9 @@ class ConditionSet(Set):
         if cond is S.true:
             return ConditionSet(new, Contains(new, base), base)
         return self.func(self.sym, cond, base)
-
     def dummy_eq(self, other, symbol=None):
         if not isinstance(other, self.func):
-            return False
-        if isinstance(self.sym, Symbol) != isinstance(other.sym, Symbol):
+            return False        if isinstance(self.sym, Symbol) != isinstance(other.sym, Symbol):
             # this test won't be necessary when unsolved equations
             # syntax is removed
             return False
