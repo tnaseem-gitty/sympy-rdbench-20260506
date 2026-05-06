@@ -266,8 +266,11 @@ class Point(GeometryEntity):
         sqrt(x**2 + y**2)
 
         """
-        return sqrt(sum([(a - b)**2 for a, b in zip(
-            self.args, p.args if isinstance(p, Point) else p)]))
+        max_dim = max(len(self.args), len(p.args) if isinstance(p, Point) else len(p))
+        p_coords = p.args if isinstance(p, Point) else p
+        self_coords = list(self.args) + [0] * (max_dim - len(self.args))
+        p_coords = list(p_coords) + [0] * (max_dim - len(p_coords))
+        return sqrt(sum((a - b)**2 for a, b in zip(self_coords, p_coords)))
 
     def taxicab_distance(self, p):
         """The Taxicab Distance from self to point p.
