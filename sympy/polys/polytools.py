@@ -4047,19 +4047,16 @@ class Poly(Expr):
 
         return f.mul(g)
 
-    @_sympifyit('g', NotImplemented)
     def __rmul__(f, g):
-        if not g.is_Poly:
+        if not isinstance(g, Poly):
             try:
                 g = f.__class__(g, *f.gens)
             except PolynomialError:
                 return g*f.as_expr()
-
-        return g.mul(f)
+        return f.mul(g)
 
     @_sympifyit('n', NotImplemented)
-    def __pow__(f, n):
-        if n.is_Integer and n >= 0:
+    def __pow__(f, n):        if n.is_Integer and n >= 0:
             return f.pow(n)
         else:
             return f.as_expr()**n
