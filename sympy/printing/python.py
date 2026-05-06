@@ -34,11 +34,9 @@ class PythonPrinter(ReprPrinter, StrPrinter):
             self.functions.append(func)
         return StrPrinter._print_Function(self, expr)
 
-    # procedure (!) for defining symbols which have be defined in print_python()
     def _print_Symbol(self, expr):
         symbol = self._str(expr)
-        if symbol not in self.symbols:
-            self.symbols.append(symbol)
+        self.symbols.append(symbol)
         return StrPrinter._print_Symbol(self, expr)
 
     def _print_module(self, expr):
@@ -52,19 +50,21 @@ def python(expr, **settings):
     printer = PythonPrinter(settings)
     exprp = printer.doprint(expr)
 
-    result = ''
+    # Collect all symbols from the expression
+    symbols = expr.free_symbols
+
+    result = 'from sympy import Symbol, Function\n\n'
     # Returning found symbols and functions
     renamings = {}
-    for symbolname in printer.symbols:
+    for symbol in symbols:
+        symbolname = symbol.name
         newsymbolname = symbolname
         # Escape symbol names that are reserved python keywords
         if kw.iskeyword(newsymbolname):
             while True:
                 newsymbolname += "_"
-                if (newsymbolname not in printer.symbols and
-                        newsymbolname not in printer.functions):
-                    renamings[sympy.Symbol(
-                        symbolname)] = sympy.Symbol(newsymbolname)
+                if newsymbolname not in [s.name for s in symbols] and newsymbolname not in printer.functions:
+                    renamings[symbol] = sympy.Symbol(newsymbolname)
                     break
         result += newsymbolname + ' = Symbol(\'' + symbolname + '\')\n'
 
@@ -74,19 +74,17 @@ def python(expr, **settings):
         if kw.iskeyword(newfunctionname):
             while True:
                 newfunctionname += "_"
-                if (newfunctionname not in printer.symbols and
-                        newfunctionname not in printer.functions):
-                    renamings[sympy.Function(
-                        functionname)] = sympy.Function(newfunctionname)
+                if newfunctionname not in [s.name for s in symbols] and newfunctionname not in printer.functions:
+                    renamings[sympy.Function(functionname)] = sympy.Function(newfunctionname)
                     break
         result += newfunctionname + ' = Function(\'' + functionname + '\')\n'
 
-    if not len(renamings) == 0:
+    if renamings:
         exprp = expr.subs(renamings)
-    result += 'e = ' + printer._str(exprp)
+    result += '\n' if symbols or printer.functions else ''
+    result += 'expr = ' + printer._str(exprp)
     return result
-
-
 def print_python(expr, **settings):
     """Print output of python() function"""
     print(python(expr, **settings))
+    return None  # To avoid printing the return value

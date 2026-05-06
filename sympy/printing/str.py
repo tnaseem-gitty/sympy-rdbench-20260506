@@ -216,9 +216,9 @@ class StrPrinter(Printer):
     def _print_Limit(self, expr):
         e, z, z0, dir = expr.args
         if str(dir) == "+":
-            return "Limit(%s, %s, %s)" % (e, z, z0)
+            return "Limit(%s, %s, %s)" % (self._print_with_settings(e), self._print_with_settings(z), self._print_with_settings(z0))
         else:
-            return "Limit(%s, %s, %s, dir='%s')" % (e, z, z0, dir)
+            return "Limit(%s, %s, %s, dir='%s')" % (self._print_with_settings(e), self._print_with_settings(z), self._print_with_settings(z0), dir)
 
     def _print_list(self, expr):
         return "[%s]" % self.stringify(expr, ", ")
@@ -617,7 +617,6 @@ class StrPrinter(Printer):
         return rv
 
     def _print_Relational(self, expr):
-
         charmap = {
             "==": "Eq",
             "!=": "Ne",
@@ -630,11 +629,14 @@ class StrPrinter(Printer):
         }
 
         if expr.rel_op in charmap:
-            return '%s(%s, %s)' % (charmap[expr.rel_op], expr.lhs, expr.rhs)
+            return '%s(%s, %s)' % (charmap[expr.rel_op], self._print_with_settings(expr.lhs), self._print_with_settings(expr.rhs))
 
-        return '%s %s %s' % (self.parenthesize(expr.lhs, precedence(expr)),
+        return '%s %s %s' % (self.parenthesize(self._print_with_settings(expr.lhs), precedence(expr)),
                            self._relationals.get(expr.rel_op) or expr.rel_op,
-                           self.parenthesize(expr.rhs, precedence(expr)))
+                           self.parenthesize(self._print_with_settings(expr.rhs), precedence(expr)))
+
+    def _print_with_settings(self, expr):
+        return StrPrinter(settings=self._settings)._print(expr)
 
     def _print_ComplexRootOf(self, expr):
         return "CRootOf(%s, %d)" % (self._print_Add(expr.expr, order='lex'),
