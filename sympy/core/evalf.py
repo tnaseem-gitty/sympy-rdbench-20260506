@@ -1288,10 +1288,11 @@ def evalf(x, prec, options):
         r = rf(x, prec, options)
     except KeyError:
         try:
+            reprec = None
+            imprec = None
             # Fall back to ordinary evalf if possible
             if 'subs' in options:
-                x = x.subs(evalf_subs(prec, options['subs']))
-            xe = x._eval_evalf(prec)
+                x = x.subs(evalf_subs(prec, options['subs']))            xe = x._eval_evalf(prec)
             re, im = xe.as_real_imag()
             if re.has(re_) or im.has(im_):
                 raise NotImplementedError
@@ -1306,11 +1307,11 @@ def evalf(x, prec, options):
                 imprec = None
             elif im.is_number:
                 im = im._to_mpmath(prec, allow_ints=False)._mpf_
-                imprec = prec
+            else:
+                raise NotImplementedError
             r = re, im, reprec, imprec
         except AttributeError:
-            raise NotImplementedError
-    if options.get("verbose"):
+            raise NotImplementedError    if options.get("verbose"):
         print("### input", x)
         print("### output", to_str(r[0] or fzero, 50))
         print("### raw", r) # r[0], r[2]
