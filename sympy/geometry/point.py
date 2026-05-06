@@ -266,12 +266,10 @@ class Point(GeometryEntity):
         sqrt(x**2 + y**2)
 
         """
-        return sqrt(sum([(a - b)**2 for a, b in zip(
-            self.args, p.args if isinstance(p, Point) else p)]))
+        return sqrt(sum([(a - b)**2 for a, b in zip(self.args, p.args)] + [(a - 0)**2 for a in self.args[len(p.args):]] + [(0 - b)**2 for b in p.args[len(self.args):]]))
 
     def taxicab_distance(self, p):
         """The Taxicab Distance from self to point p.
-
         Returns the sum of the horizontal and vertical distances to point p.
 
         Parameters
