@@ -1802,13 +1802,12 @@ def partitions(n, m=None, k=None, size=False):
         keys.append(r)
     room = m - q - bool(r)
     if size:
-        yield sum(ms.values()), ms
+        yield sum(ms.values()), ms.copy()
     else:
-        yield ms
+        yield ms.copy()
 
     while keys != [1]:
-        # Reuse any 1's.
-        if keys[-1] == 1:
+        # Reuse any 1's.        if keys[-1] == 1:
             del keys[-1]
             reuse = ms.pop(1)
             room += reuse
@@ -1842,13 +1841,12 @@ def partitions(n, m=None, k=None, size=False):
             break
         room -= need
         if size:
-            yield sum(ms.values()), ms
+            yield sum(ms.values()), ms.copy()
         else:
-            yield ms
+            yield ms.copy()
 
 
-def ordered_partitions(n, m=None, sort=True):
-    """Generates ordered partitions of integer ``n``.
+def ordered_partitions(n, m=None, sort=True):    """Generates ordered partitions of integer ``n``.
 
     Parameters
     ==========
