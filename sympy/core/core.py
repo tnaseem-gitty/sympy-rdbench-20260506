@@ -65,11 +65,11 @@ all_classes = set()
 
 
 class BasicMeta(type):
+    __slots__ = ()
 
     def __init__(cls, *args, **kws):
         all_classes.add(cls)
         cls.__sympy__ = property(lambda self: True)
-
     def __cmp__(cls, other):
         # If the other object is not a Basic subclass, then we are not equal to
         # it.
