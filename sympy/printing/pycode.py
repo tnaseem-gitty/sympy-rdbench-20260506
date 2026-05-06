@@ -182,11 +182,14 @@ class AbstractPythonCodePrinter(CodePrinter):
                 self._expand_reduce_binary_op(args[:Nhalf]),
                 self._expand_reduce_binary_op(args[Nhalf:]),
             )
+    def _print_Min(self, expr):
+        return "min({})".format(", ".join(self._print(arg) for arg in expr.args))
 
+    def _print_Max(self, expr):
+        return "max({})".format(", ".join(self._print(arg) for arg in expr.args))
     def _get_einsum_string(self, subranks, contraction_indices):
         letters = self._get_letter_generator_for_einsum()
-        contraction_string = ""
-        counter = 0
+        contraction_string = ""        counter = 0
         d = {j: min(i) for i in contraction_indices for j in i}
         indices = []
         for rank_arg in subranks:
