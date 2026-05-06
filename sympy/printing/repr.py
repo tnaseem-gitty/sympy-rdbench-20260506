@@ -339,7 +339,13 @@ class ReprPrinter(Printer):
         coords = self._print(bsf._coord_sys)
         idx = self._print(bsf._index)
         return "%s(%s, %s)" % (class_name, coords, idx)
+    def _print_dict(self, expr):
+        items = ["%s: %s" % (self._print(key), self._print(value)) for key, value in expr.items()]
+        return "{%s}" % ", ".join(items)
+
+    def _print_set(self, expr):
+        items = [self._print(item) for item in expr]
+        return "{%s}" % ", ".join(items)
 
 def srepr(expr, **settings):
-    """return expr in repr form"""
-    return ReprPrinter(settings).doprint(expr)
+    """return expr in repr form"""    return ReprPrinter(settings).doprint(expr)
