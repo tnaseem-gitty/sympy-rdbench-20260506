@@ -1253,10 +1253,11 @@ def dmp_clear_denoms(f, u, K0, K1=None, convert=False):
         f = dmp_mul_ground(f, common, u, K0)
 
     if not convert:
+        f = dmp_strip(f, u)
         return common, f
     else:
+        f = dmp_strip(f, u)
         return common, dmp_convert(f, u, K0, K1)
-
 
 def dup_revert(f, n, K):
     """
