@@ -164,10 +164,9 @@ symb_2txt = {
 
 # SUBSCRIPT & SUPERSCRIPT
 LSUB = lambda letter: U('LATIN SUBSCRIPT SMALL LETTER %s' % letter.upper())
-GSUB = lambda letter: U('GREEK SUBSCRIPT SMALL LETTER %s' % letter.upper())
+GSUB = lambda letter: U('GREEK SUBSCRIPT SMALL LETTER %s' % letter.upper()) if letter != 'omega' else U('GREEK SMALL LETTER OMEGA') + U('SUBSCRIPT ZERO')
 DSUB = lambda digit:  U('SUBSCRIPT %s' % digit_2txt[digit])
 SSUB = lambda symb:   U('SUBSCRIPT %s' % symb_2txt[symb])
-
 LSUP = lambda letter: U('SUPERSCRIPT LATIN SMALL LETTER %s' % letter.upper())
 DSUP = lambda digit:  U('SUPERSCRIPT %s' % digit_2txt[digit])
 SSUP = lambda symb:   U('SUPERSCRIPT %s' % symb_2txt[symb])
@@ -182,11 +181,10 @@ for l in 'aeioruvxhklmnpst':
 for l in 'in':
     sup[l] = LSUP(l)
 
-for gl in ['beta', 'gamma', 'rho', 'phi', 'chi']:
+for gl in ['beta', 'gamma', 'rho', 'phi', 'chi', 'omega']:
     sub[gl] = GSUB(gl)
 
-for d in [str(i) for i in range(10)]:
-    sub[d] = DSUB(d)
+for d in [str(i) for i in range(10)]:    sub[d] = DSUB(d)
     sup[d] = DSUP(d)
 
 for s in '+-=()':
