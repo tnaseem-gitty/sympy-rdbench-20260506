@@ -619,10 +619,9 @@ class PolyElement(DomainElement, DefaultPrinting, CantSympify, dict):
         if symbols and len(symbols) != self.ring.ngens:
             raise ValueError("not enough symbols, expected %s got %s" % (self.ring.ngens, len(symbols)))
         else:
-            symbols = self.ring.symbols
+            symbols = symbols
 
         return expr_from_dict(self.as_expr_dict(), *symbols)
-
     def as_expr_dict(self):
         to_sympy = self.ring.domain.to_sympy
         return {monom: to_sympy(coeff) for monom, coeff in self.iterterms()}
