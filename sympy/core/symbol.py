@@ -584,9 +584,9 @@ _range = _re.compile('([0-9]*:[0-9]+|[a-zA-Z]?:[a-zA-Z])')
 
 
 def symbols(names, *, cls=Symbol, **args) -> Any:
+    print(f"names: {names}, cls: {cls}, args: {args}")
     r"""
     Transform strings into instances of :class:`Symbol` class.
-
     :func:`symbols` function returns a sequence of symbols with names taken
     from ``names`` argument, which can be a comma or whitespace delimited
     string, or a sequence of strings::
@@ -791,10 +791,11 @@ def symbols(names, *, cls=Symbol, **args) -> Any:
         return tuple(result)
     else:
         for name in names:
-            result.append(symbols(name, **args))
-
+            if isinstance(name, tuple):
+                result.append(symbols(name, cls=cls, **args))
+            else:
+                result.append(symbols(name, cls=cls, **args))
         return type(names)(result)
-
 
 def var(names, **args):
     """
