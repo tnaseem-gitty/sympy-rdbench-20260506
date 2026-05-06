@@ -1,7 +1,7 @@
 """ Riemann zeta and related function. """
 from __future__ import print_function, division
 
-from sympy.core import Function, S, sympify, pi
+from sympy.core import Function, S, sympify, pi, Rational
 from sympy.core.function import ArgumentIndexError
 from sympy.core.compatibility import range
 from sympy.functions.combinatorial.numbers import bernoulli, factorial, harmonic
@@ -204,6 +204,57 @@ class lerchphi(Function):
 
 
 class polylog(Function):
+    @classmethod
+    def eval(cls, s, z):
+        from sympy import unpolarify, log
+        z = unpolarify(z)
+        if z == 1:
+            return zeta(s)
+        elif z == -1:
+            return -dirichlet_eta(s)
+        elif z == 0:
+            return S.Zero
+        elif s == 2 and z == Rational(1, 2):
+            return -log(2)**2/2 + pi**2/12
+        return None
+
+    def _eval_expand_func(self, **hints):
+        s, z = self.args
+        if s == 2 and z == Rational(1, 2):
+            return -log(2)**2/2 + pi**2/12
+        return self
+
+    def _eval_evalf(self, prec):
+        s, z = self.args
+        if s == 2 and z == Rational(1, 2):
+            return (-log(2)**2/2 + pi**2/12).evalf(prec)
+        return self
+
+    @classmethod
+    def doit(cls, s, z):
+        result = cls.eval(s, z)
+        if result is None:
+            return cls(s, z)
+        return result
+
+    def __new__(cls, s, z):
+        result = cls.eval(s, z)
+        if result is None:
+            return Function.__new__(cls, s, z)
+        return result
+
+    @property
+    def args(self):
+        return (self._args[0], self._args[1])
+    @property
+    def args(self):
+        return (self._args[0], self._args[1])
+
+    def fdiff(self, argindex=2):
+        s, z = self.args
+        if argindex == 2:
+            return polylog(s - 1, z)/z
+        raise ArgumentIndexError(self, argindex)
     r"""
     Polylogarithm function.
 
