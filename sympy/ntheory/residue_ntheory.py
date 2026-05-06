@@ -768,11 +768,11 @@ def nthroot_mod(a, n, p, all_roots=False):
     """
     from sympy.core.numbers import igcdex
     a, n, p = as_int(a), as_int(n), as_int(p)
-    if n == 2:
+    if a % p == 0:
+        return [0] if all_roots else 0
         return sqrt_mod(a, p, all_roots)
     # see Hackman "Elementary Number Theory" (2009), page 76
-    if not is_nthpow_residue(a, n, p):
-        return None
+    if not is_nthpow_residue(a, n, p):        return None
     if not isprime(p):
         raise NotImplementedError("Not implemented for composite p")
 
