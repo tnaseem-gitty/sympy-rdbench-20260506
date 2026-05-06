@@ -1,8 +1,37 @@
-from typing import Optional
+from sympy import FiniteSet, ProductSet, Eq
+
+a = FiniteSet(1, 2)
+b = ProductSet(a, a)
+c = FiniteSet((1, 1), (1, 2), (2, 1), (2, 2))
+
+print(b.intersection(c) == c.intersection(b))
+print(b.is_subset(c))
+print(c.is_subset(b))
+
+try:
+    print(Eq(b, c).simplify())
+except AttributeError as e:
+    print(f"Error: {e}")
+
+print(b.rewrite(FiniteSet))
+
+a = FiniteSet(1, 2)
+b = ProductSet(a, a)
+c = FiniteSet((1, 1), (1, 2), (2, 1), (2, 2))
+
+print(b.intersection(c) == c.intersection(b))
+print(f"b.is_subset(c): {b.is_subset(c)}")
+print(c.is_subset(b))
+
+try:
+    print(Eq(b, c).simplify())
+except AttributeError as e:
+    print(f"Error: {e}")
+
+print(b.rewrite(FiniteSet))
 
 from collections import defaultdict
 import inspect
-
 from sympy.core.basic import Basic
 from sympy.core.compatibility import iterable, ordered, reduce
 from sympy.core.containers import Tuple
@@ -1276,11 +1305,17 @@ class Union(Set, LatticeOp, EvalfMixin):
         return Or(*[s.contains(other) for s in self.args])
 
     def is_subset(self, other):
-        return fuzzy_and(s.is_subset(other) for s in self.args)
+        print(f"Checking if {self} is a subset of {other}")
+        if not isinstance(other, ProductSet):
+            return False
+        result = all(s1.is_subset(s2) for s1, s2 in zip(self.args, other.args))
+        print(f"is_subset result: {result}")
+        return result
+        print(f"is_subset result: {result}")
+        return result
 
     def as_relational(self, symbol):
-        """Rewrite a Union in terms of equalities and logic operators. """
-        if all(isinstance(i, (FiniteSet, Interval)) for i in self.args):
+        """Rewrite a Union in terms of equalities and logic operators. """        if all(isinstance(i, (FiniteSet, Interval)) for i in self.args):
             if len(self.args) == 2:
                 a, b = self.args
                 if (a.sup == b.inf and a.inf is S.NegativeInfinity
@@ -1577,15 +1612,13 @@ class Complement(Set, EvalfMixin):
         else:
             return Complement(A, B, evaluate=False)
 
-    def _contains(self, other):
-        A = self.args[0]
-        B = self.args[1]
-        return And(A.contains(other), Not(B.contains(other)))
-
+    def equals(self, other):
+        if not isinstance(other, Complement):
+            return False
+        return self.args[0].equals(other.args[0]) and self.args[1].equals(other.args[1])
     def as_relational(self, symbol):
         """Rewrite a complement in terms of equalities and logic
-        operators"""
-        A, B = self.args
+        operators"""        A, B = self.args
 
         A_rel = A.as_relational(symbol)
         B_rel = Not(B.as_relational(symbol))
