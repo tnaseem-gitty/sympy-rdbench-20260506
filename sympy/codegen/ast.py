@@ -898,11 +898,18 @@ class String(Token):
     not_in_args = ['text']
     is_Atom = True
 
+    def __new__(cls, text):
+        obj = super().__new__(cls)
+        obj.text = text
+        return obj
+
     @classmethod
     def _construct_text(cls, text):
-        if not isinstance(text, str):
-            raise TypeError("Argument text is not a string type.")
+        if not isinstance(text, str):            raise TypeError("Argument text is not a string type.")
         return text
+
+    def _sympystr(self, printer, *args, **kwargs):
+        return self.text
 
     def _sympystr(self, printer, *args, **kwargs):
         return self.text
@@ -910,7 +917,6 @@ class String(Token):
 
 class QuotedString(String):
     """ Represents a string which should be printed with quotes. """
-
 class Comment(String):
     """ Represents a comment. """
 
