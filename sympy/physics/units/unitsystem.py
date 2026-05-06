@@ -5,10 +5,11 @@ Unit system for physical quantities; include definition of constants.
 from typing import Dict as tDict, Set as tSet
 
 from sympy.core.add import Add
-from sympy.core.function import (Derivative, Function)
+from sympy.core.function import Derivative, Function
 from sympy.core.mul import Mul
 from sympy.core.power import Pow
 from sympy.core.singleton import S
+from sympy import exp
 from sympy.physics.units.dimensions import _QuantityMapper
 from sympy.physics.units.quantities import Quantity
 
@@ -190,6 +191,8 @@ class UnitSystem(_QuantityMapper):
                 dim /= idim**count
             return factor, dim
         elif isinstance(expr, Function):
+            if expr.func == exp:
+                return expr, Dimension(1)
             fds = [self._collect_factor_and_dimension(
                 arg) for arg in expr.args]
             return (expr.func(*(f[0] for f in fds)),
