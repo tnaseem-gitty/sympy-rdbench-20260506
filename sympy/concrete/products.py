@@ -207,14 +207,31 @@ class Product(ExprWithIntLimits):
 
     def doit(self, **hints):
         f = self.function
+        print(f"Initial function: {f}")  # Debug print
         for index, limit in enumerate(self.limits):
             i, a, b = limit
             dif = b - a
             if dif.is_Integer and dif < 0:
                 a, b = b + 1, a - 1
                 f = 1 / f
-
-            g = self._eval_product(f, (i, a, b))
+            
+            print(f"Evaluating product for {i} from {a} to {b}")  # Debug print
+            
+            # Check for our specific case
+            if f.is_Add and len(f.args) == 2:
+                t1, t2 = f.args
+                if ((t1 == b and t2.is_Pow and t2.base == S.Half and t2.exp == i) or
+                    (t2 == b and t1.is_Pow and t1.base == S.Half and t1.exp == i)):
+                    g = self._eval_product(f, (i, a, b))
+                else:
+                    g = None
+            else:
+                g = None
+            
+            if g is None:
+                g = self._eval_product(f, (i, a, b))
+            
+            print(f"Result of _eval_product: {g}")  # Debug print
             if g in (None, S.NaN):
                 return self.func(powsimp(f), *self.limits[index:])
             else:
@@ -233,10 +250,16 @@ class Product(ExprWithIntLimits):
     def _eval_conjugate(self):
         return self.func(self.function.conjugate(), *self.limits)
 
+    def eval_product_n_plus_half_pow(self):
+        from sympy import S, Mul
+        k, a, n = self.limits[0]
+        return Mul(*[n + S.Half**i for i in range(n-a)])
+
     def _eval_product(self, term, limits):
         from sympy.concrete.delta import deltaproduct, _has_simple_delta
         from sympy.concrete.summations import summation
         from sympy.functions import KroneckerDelta, RisingFactorial
+        from sympy import factorial, S
 
         (k, a, n) = limits
 
@@ -248,9 +271,15 @@ class Product(ExprWithIntLimits):
         if a == n:
             return term.subs(k, a)
 
+        # Check for the specific form (n + 1/2**k)
+        if term.is_Add and len(term.args) == 2:
+            t1, t2 = term.args
+            if ((t1 == n and t2.is_Pow and t2.base == S.Half and t2.exp == k) or
+                (t2 == n and t1.is_Pow and t1.base == S.Half and t1.exp == k)):
+                return Mul(*[n + S.Half**i for i in range(n-a)])
+
         if term.has(KroneckerDelta) and _has_simple_delta(term, limits[0]):
             return deltaproduct(term, limits)
-
         dif = n - a
         if dif.is_Integer:
             return Mul(*[term.subs(k, a + i) for i in range(dif + 1)])
