@@ -97,12 +97,14 @@ class MatrixExpr(Expr):
     @_sympifyit('other', NotImplemented)
     @call_highest_priority('__rsub__')
     def __sub__(self, other):
-        return MatAdd(self, -other).doit()
+        from sympy.matrices.expressions.matadd import MatSub
+        return MatSub(self, other).doit()
 
     @_sympifyit('other', NotImplemented)
     @call_highest_priority('__sub__')
     def __rsub__(self, other):
-        return MatAdd(other, -self).doit()
+        from sympy.matrices.expressions.matadd import MatSub
+        return MatSub(other, self).doit()
 
     @_sympifyit('other', NotImplemented)
     @call_highest_priority('__rmul__')

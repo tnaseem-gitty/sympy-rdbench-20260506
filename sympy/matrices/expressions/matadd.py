@@ -114,3 +114,38 @@ rules = (rm_id(lambda x: x == 0 or isinstance(x, ZeroMatrix)),
 
 canonicalize = exhaust(condition(lambda x: isinstance(x, MatAdd),
                                  do_one(*rules)))
+class MatSub(MatrixExpr):
+    """A Subtraction of Matrix Expressions"""
+    is_MatSub = True
+
+    def __new__(cls, A, B):
+        A = sympify(A)
+        B = sympify(B)
+        obj = Basic.__new__(cls, A, B)
+        return obj
+
+    @property
+    def shape(self):
+        return self.args[0].shape
+
+    def _entry(self, i, j):
+        return self.args[0]._entry(i, j) - self.args[1]._entry(i, j)
+
+    def _eval_transpose(self):
+        return MatSub(transpose(self.args[0]), transpose(self.args[1]))
+
+    def _eval_adjoint(self):
+        return MatSub(adjoint(self.args[0]), adjoint(self.args[1]))
+
+    def doit(self, **kwargs):
+        deep = kwargs.get('deep', True)
+        if deep:
+            args = [arg.doit(**kwargs) for arg in self.args]
+        else:
+            args = self.args
+        return MatSub(*args)
+
+    def __str__(self):
+        return f"{self.args[0]} - {self.args[1]}"
+
+    __repr__ = __str__
