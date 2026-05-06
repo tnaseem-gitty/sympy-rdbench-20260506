@@ -171,17 +171,18 @@ class UnitSystem(_QuantityMapper):
                 exp_dim = 1
             return factor ** exp_factor, dim ** (exp_factor * exp_dim)
         elif isinstance(expr, Add):
-            factor, dim = self._collect_factor_and_dimension(expr.args[0])
-            for addend in expr.args[1:]:
-                addend_factor, addend_dim = \
-                    self._collect_factor_and_dimension(addend)
-                if dim != addend_dim:
-                    raise ValueError(
-                        'Dimension of "{}" is {}, '
-                        'but it should be {}'.format(
-                            addend, addend_dim, dim))
-                factor += addend_factor
-            return factor, dim
+            factors = []
+            dims = []
+            for term in expr.args:
+                term_factor, term_dim = self._collect_factor_and_dimension(term)
+                factors.append(term_factor)
+                dims.append(term_dim)
+            
+            dim_system = self.get_dimension_system()
+            if not all(dim_system.is_dimensionless(dim) or dim_system.equivalent_dims(dim, dims[0]) for dim in dims):
+                raise ValueError(f"Cannot add quantities with incompatible dimensions: {dims}")
+            
+            return Add(*factors), dims[0]
         elif isinstance(expr, Derivative):
             factor, dim = self._collect_factor_and_dimension(expr.args[0])
             for independent, count in expr.variable_count:
