@@ -330,6 +330,12 @@ class MpmathPrinter(PythonCodePrinter):
         # Remove 'mpz' if gmpy is installed.
         args = str(tuple(map(int, e._mpf_)))
         return '{func}({args})'.format(func=self._module_format('mpmath.mpf'), args=args)
+    def _print_Rational(self, expr):
+        return '{0}({1})/{0}({2})'.format(
+            self._module_format('mpmath.mpf'),
+            self._print(expr.p),
+            self._print(expr.q)
+        )
 
 
     def _print_uppergamma(self, e):
