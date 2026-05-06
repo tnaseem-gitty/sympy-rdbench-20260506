@@ -215,14 +215,20 @@ class StrPrinter(Printer):
 
     def _print_Limit(self, expr):
         e, z, z0, dir = expr.args
+        e_str = self._print(e)
+        z_str = self._print(z)
+        z0_str = self._print(z0)
+
+        if self._settings.get("sympy_integers", False):
+            z0_str = z0_str.replace("1/2", "S(1)/2")
+
         if str(dir) == "+":
-            return "Limit(%s, %s, %s)" % (e, z, z0)
+            return "Limit(%s, %s, %s)" % (e_str, z_str, z0_str)
         else:
-            return "Limit(%s, %s, %s, dir='%s')" % (e, z, z0, dir)
+            return "Limit(%s, %s, %s, dir='%s')" % (e_str, z_str, z0_str, dir)
 
     def _print_list(self, expr):
         return "[%s]" % self.stringify(expr, ", ")
-
     def _print_MatrixBase(self, expr):
         return expr._format_str(self)
     _print_SparseMatrix = \
@@ -617,11 +623,9 @@ class StrPrinter(Printer):
         return rv
 
     def _print_Relational(self, expr):
-
         charmap = {
             "==": "Eq",
-            "!=": "Ne",
-            ":=": "Assignment",
+            "!=": "Ne",            ":=": "Assignment",
             '+=': "AddAugmentedAssignment",
             "-=": "SubAugmentedAssignment",
             "*=": "MulAugmentedAssignment",
@@ -630,15 +634,21 @@ class StrPrinter(Printer):
         }
 
         if expr.rel_op in charmap:
-            return '%s(%s, %s)' % (charmap[expr.rel_op], expr.lhs, expr.rhs)
+            return '%s(%s, %s)' % (charmap[expr.rel_op], self._print(expr.lhs), self._print(expr.rhs))
 
-        return '%s %s %s' % (self.parenthesize(expr.lhs, precedence(expr)),
+        lhs = self._print(expr.lhs)
+        rhs = self._print(expr.rhs)
+
+        if self._settings.get("sympy_integers", False):
+            lhs = lhs.replace("1/2", "S(1)/2")
+            rhs = rhs.replace("1/2", "S(1)/2")
+
+        return '%s %s %s' % (self.parenthesize(lhs, precedence(expr)),
                            self._relationals.get(expr.rel_op) or expr.rel_op,
-                           self.parenthesize(expr.rhs, precedence(expr)))
+                           self.parenthesize(rhs, precedence(expr)))
 
     def _print_ComplexRootOf(self, expr):
-        return "CRootOf(%s, %d)" % (self._print_Add(expr.expr, order='lex'),
-                                    expr.index)
+        return "CRootOf(%s, %d)" % (self._print_Add(expr.expr, order='lex'),                                    expr.index)
 
     def _print_RootSum(self, expr):
         args = [self._print_Add(expr.expr, order='lex')]
