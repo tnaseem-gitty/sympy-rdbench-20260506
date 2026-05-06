@@ -532,7 +532,7 @@ class Quaternion(Expr):
         m12 = 2*s*(q.c*q.d + q.b*q.a)
 
         m20 = 2*s*(q.b*q.d - q.c*q.a)
-        m21 = 2*s*(q.c*q.d + q.b*q.a)
+        m21 = 2*s*(q.c*q.d - q.b*q.a)
         m22 = 1 - 2*s*(q.b**2 + q.c**2)
 
         if not v:
