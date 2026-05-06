@@ -1799,11 +1799,10 @@ class Commutator(Function):
 
     def _latex(self, printer):
         return "\\left[%s,%s\\right]" % tuple([
-            printer._print(arg) for arg in self.args])
+            printer._print(arg).replace('^', '^{') + '}' if '^' in printer._print(arg) else printer._print(arg) for arg in self.args])
 
 
-class NO(Expr):
-    """
+class NO(Expr):    """
     This Object is used to represent normal ordering brackets.
 
     i.e.  {abcd}  sometimes written  :abcd:
