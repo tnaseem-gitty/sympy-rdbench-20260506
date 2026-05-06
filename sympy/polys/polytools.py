@@ -6255,7 +6255,30 @@ def factor_list(f, *gens, **args):
     return _generic_factor_list(f, gens, args, method='factor')
 
 
-@public
+def factor_complex(f, *gens, **args):
+    """
+    Factor polynomial over complex numbers.
+    """
+    f = sympify(f)
+    if f.is_Number:
+        return f
+
+    try:
+        poly = Poly(f, *gens, **args)
+    except PolynomialError:
+        return f
+
+    domain = poly.get_domain()
+    if domain.is_Algebraic and domain.domain.is_ComplexField:
+        # If we're already in a complex algebraic domain, just use the regular factorization
+        return factor(f, *gens, **args)
+
+    # Otherwise, explicitly set the domain to include I
+    new_args = dict(args, extension=[I])
+    factored = factor(f, *gens, **new_args)
+
+    return factored
+
 def factor(f, *gens, **args):
     """
     Compute the factorization of expression, ``f``, into irreducibles. (To
