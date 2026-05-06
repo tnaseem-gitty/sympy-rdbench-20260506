@@ -897,12 +897,14 @@ class Permutation(Basic):
         temp = flatten(args)
         if has_dups(temp):
             if is_cycle:
-                raise ValueError('there were repeated elements; to resolve '
-                'cycles use Cycle%s.' % ''.join([str(tuple(c)) for c in args]))
+                # Apply non-disjoint cycles in left-to-right order
+                c = Cycle()
+                for ci in args:
+                    c = c(*ci)
+                aform = c.list()
             else:
                 raise ValueError('there were repeated elements.')
         temp = set(temp)
-
         if not is_cycle and \
                 any(i not in temp for i in range(len(temp))):
             raise ValueError("Integers 0 through %s must be present." %
