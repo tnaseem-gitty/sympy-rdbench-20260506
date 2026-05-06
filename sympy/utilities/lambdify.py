@@ -1154,10 +1154,11 @@ class _EvaluatorPrinter:
 
         if '\n' in str_expr:
             str_expr = '({})'.format(str_expr)
+        if str_expr.startswith('(') and str_expr.endswith(')') and ',' not in str_expr:
+            str_expr = str_expr[:-1] + ',)'
         funcbody.append('return {}'.format(str_expr))
 
-        funclines = [funcsig]
-        funclines.extend(['    ' + line for line in funcbody])
+        funclines = [funcsig]        funclines.extend(['    ' + line for line in funcbody])
 
         return '\n'.join(funclines) + '\n'
 
