@@ -210,6 +210,8 @@ class Symbol(AtomicExpr, Boolean):
 
         """
         cls._sanitize(assumptions, cls)
+        if assumptions.get('even') == True and 'finite' not in assumptions:
+            assumptions['finite'] = True
         return Symbol.__xnew_cached_(cls, name, **assumptions)
 
     def __new_stage2__(cls, name, **assumptions):
