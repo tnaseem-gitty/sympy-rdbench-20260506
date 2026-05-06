@@ -6696,11 +6696,10 @@ def cancel(f, *gens, **args):
 
     try:
         if f.has(Piecewise):
-            raise PolynomialError()
+            f = f.replace(Piecewise, lambda p: p.args[0][0] if p.args[0][1] else p.args[1][0])
         R, (F, G) = sring((p, q), *gens, **args)
         if not R.ngens:
-            if not isinstance(f, (tuple, Tuple)):
-                return f.expand()
+            if not isinstance(f, (tuple, Tuple)):                return f.expand()
             else:
                 return S.One, p, q
     except PolynomialError as msg:
