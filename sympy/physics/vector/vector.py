@@ -721,6 +721,9 @@ class VectorTypeError(TypeError):
 
 
 def _check_vector(other):
-    if not isinstance(other, Vector):
-        raise TypeError('A Vector must be supplied')
-    return other
+    if isinstance(other, Vector):
+        return other
+    elif other == 0:
+        return Vector(0)
+    else:
+        raise TypeError('A Vector or zero must be supplied')
