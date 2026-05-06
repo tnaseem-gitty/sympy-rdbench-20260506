@@ -17,11 +17,11 @@ try:
                                 import_kwargs={'fromlist': ['LaTeXParser']}).LaTeXParser
     LaTeXLexer = import_module('sympy.parsing.latex._antlr.latexlexer',
                                import_kwargs={'fromlist': ['LaTeXLexer']}).LaTeXLexer
-except Exception:
+except Exception as e:
+    print(f"Failed to import LaTeXLexer: {e}")
     pass
 
-ErrorListener = import_module('antlr4.error.ErrorListener',
-                              warn_not_installed=True,
+ErrorListener = import_module('antlr4.error.ErrorListener',                              warn_not_installed=True,
                               import_kwargs={'fromlist': ['ErrorListener']}
                               )
 
@@ -140,11 +140,10 @@ def convert_mp(mp):
     elif mp.DIV() or mp.CMD_DIV() or mp.COLON():
         lh = convert_mp(mp_left)
         rh = convert_mp(mp_right)
-        return sympy.Mul(lh, sympy.Pow(rh, -1, evaluate=False), evaluate=False)
+        return sympy.Mul(lh, sympy.Pow(rh, -1, evaluate=False), evaluate=False, bracket=True)
     else:
         if hasattr(mp, 'unary'):
-            return convert_unary(mp.unary())
-        else:
+            return convert_unary(mp.unary())        else:
             return convert_unary(mp.unary_nofunc())
 
 
