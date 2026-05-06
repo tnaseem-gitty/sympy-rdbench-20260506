@@ -177,10 +177,13 @@ class Symbol(AtomicExpr, Boolean):
             raise ValueError(
                 '%scommutativity must be True or False.' % whose)
 
+        # ensure that if a symbol is even, it is also finite
+        if assumptions.get('even', False):
+            assumptions['finite'] = True
+
         # sanitize other assumptions so 1 -> True and 0 -> False
         for key in list(assumptions.keys()):
-            from collections import defaultdict
-            from sympy.utilities.exceptions import SymPyDeprecationWarning
+            from collections import defaultdict            from sympy.utilities.exceptions import SymPyDeprecationWarning
             keymap = defaultdict(lambda: None)
             keymap.update({'bounded': 'finite', 'unbounded': 'infinite', 'infinitesimal': 'zero'})
             if keymap[key]:
@@ -198,10 +201,8 @@ class Symbol(AtomicExpr, Boolean):
                 assumptions.pop(key)
                 continue
             assumptions[key] = bool(v)
-
     def __new__(cls, name, **assumptions):
         """Symbols are identified by name and assumptions::
-
         >>> from sympy import Symbol
         >>> Symbol("x") == Symbol("x")
         True
