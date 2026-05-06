@@ -313,11 +313,10 @@ class Basic(with_metaclass(ManagedProperties)):
             try:
                 other = _sympify(other)
             except SympifyError:
-                return False    # sympy != other
+                return NotImplemented    # sympy != other
 
             if type(self) != type(other):
                 return False
-
         return self._hashable_content() == other._hashable_content()
 
     def __ne__(self, other):
