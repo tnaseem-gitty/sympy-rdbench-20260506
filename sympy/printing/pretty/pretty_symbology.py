@@ -517,14 +517,21 @@ def pretty_symbol(symb_name, bold_name=False):
 
     name, sups, subs = split_super_sub(symb_name)
 
-    def translate(s, bold_name) :
+    def translate(s, bold_name):
+        # Check if the symbol is a Greek letter with a subscript
+        if '_' in s:
+            base, subscript = s.split('_', 1)
+            if base in greek_unicode:
+                gG = greek_unicode[base] if not bold_name else greek_bold_unicode.get(base, greek_unicode[base])
+                return gG + ''.join([sub.get(c, c) for c in subscript])
+        
         if bold_name:
             gG = greek_bold_unicode.get(s)
         else:
             gG = greek_unicode.get(s)
         if gG is not None:
             return gG
-        for key in sorted(modifier_dict.keys(), key=lambda k:len(k), reverse=True) :
+        for key in sorted(modifier_dict.keys(), key=lambda k:len(k), reverse=True):
             if s.lower().endswith(key) and len(s)>len(key):
                 return modifier_dict[key](translate(s[:-len(key)], bold_name))
         if bold_name:
