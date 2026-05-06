@@ -1,0 +1,5 @@
+Fix ComplexRegion.__new__ to handle polar argument correctly
+
+- Modified ComplexRegion.__new__ to keep polar as a Python boolean
+- Updated comparisons to use 'is True' and 'is False'
+- All tests in test_basic.py now pass successfully

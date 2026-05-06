@@ -1149,10 +1149,11 @@ class ComplexRegion(Set):
 
         x, y, r, theta = symbols('x, y, r, theta', cls=Dummy)
         I = S.ImaginaryUnit
-        polar = sympify(polar)
+        # Don't use sympify for polar to keep it as a Python boolean
+        assert isinstance(polar, bool), "polar must be a Python boolean"
 
         # Rectangular Form
-        if polar == False:
+        if polar is False:
             if all(_a.is_FiniteSet for _a in sets.args) and (len(sets.args) == 2):
 
                 # ** ProductSet of FiniteSets in the Complex Plane. **
@@ -1480,7 +1481,7 @@ class ComplexRegion(Set):
 class Complexes(with_metaclass(Singleton, ComplexRegion)):
 
     def __new__(cls):
-        return ComplexRegion.__new__(cls, S.Reals*S.Reals)
+        return ComplexRegion.__new__(cls, S.Reals*S.Reals, polar=False)
 
     def __eq__(self, other):
         return other == ComplexRegion(S.Reals*S.Reals)

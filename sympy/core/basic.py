@@ -304,6 +304,8 @@ class Basic(with_metaclass(ManagedProperties)):
         if self is other:
             return True
 
+        if not isinstance(other, Basic):
+            return False
         if type(self) is not type(other):
             # issue 6100 a**1.0 == a like a**2.0 == a**2
             if isinstance(self, Pow) and self.exp == 1:
@@ -313,7 +315,7 @@ class Basic(with_metaclass(ManagedProperties)):
             try:
                 other = _sympify(other)
             except SympifyError:
-                return False    # sympy != other
+                return False
 
             if type(self) != type(other):
                 return False
