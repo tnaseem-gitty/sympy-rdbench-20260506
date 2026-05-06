@@ -156,11 +156,13 @@ class LatexPrinter(Printer):
             "times": r" \times "
         }
 
-        self._settings['mul_symbol_latex'] = \
-            mul_symbol_table[self._settings['mul_symbol']]
+        if self._settings['mul_symbol'] in mul_symbol_table:
+            self._settings['mul_symbol_latex'] = mul_symbol_table[self._settings['mul_symbol']]
+        else:
+            self._settings['mul_symbol_latex'] = r" " + self._settings['mul_symbol'] + r" "
 
         self._settings['mul_symbol_latex_numbers'] = \
-            mul_symbol_table[self._settings['mul_symbol'] or 'dot']
+            mul_symbol_table[self._settings['mul_symbol']] if self._settings['mul_symbol'] in mul_symbol_table else r" " + self._settings['mul_symbol'] + r" "
 
         self._delim_dict = {'(': ')', '[': ']'}
 
