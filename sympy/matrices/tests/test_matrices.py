@@ -2995,4 +2995,40 @@ def test_deprecated():
         m = Matrix(3, 3, [0, 1, 0, -4, 4, 0, -2, 1, 2])
         P, Jcells = m.jordan_cells()
         assert Jcells[1] == Matrix(1, 1, [2])
+def test_col_insert_preserves_identity():
+    for cls in classes:
+        M = cls.eye(6)
+        V = cls.ones(6, 2) * 2
+        result = M.col_insert(3, V)
+        
+        # Check if the identity matrix part is preserved correctly
+        for i in range(6):
+            for j in range(6):
+                if i == j:
+                    assert result[i, j if j < 3 else j + 2] == 1, f"Identity not preserved at [{i}, {j if j < 3 else j + 2}]"
+                else:
+                    assert result[i, j if j < 3 else j + 2] == 0, f"Non-zero value at [{i}, {j if j < 3 else j + 2}]"
+        
+        # Check if the inserted columns are correct
+        for i in range(6):
+            assert result[i, 3] == 2
+            assert result[i, 4] == 2
+
+        # Check the final shape of the matrix
+        assert result.shape == (6, 8)
+
+def test_deprecated():
+    # Maintain tests for deprecated functions.  We must capture
+    # the deprecation warnings.  When the deprecated functionality is
+    # removed, the corresponding tests should be removed.
+    with warnings.catch_warnings():
+        warnings.filterwarnings("ignore", category=SymPyDeprecationWarning)
+        m = Matrix(3, 3, [0, 1, 0, -4, 4, 0, -2, 1, 2])
+        P, Jcells = m.jordan_cells()
+        assert Jcells[1] == Matrix(1, 1, [2])
         assert Jcells[0] == Matrix(2, 2, [2, 1, 0, 2])
+
+if __name__ == '__main__':
+    print("Running test_col_insert_preserves_identity...")
+    test_col_insert_preserves_identity()
+    print("Test completed successfully.")
