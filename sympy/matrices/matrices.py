@@ -1257,10 +1257,10 @@ class MatrixOperations(MatrixRequired):
         Matrix([[x**2 + x]])
 
         """
+        print("Expanding matrix:", self)
         return self.applyfunc(lambda x: x.expand(
             deep, modulus, power_base, power_exp, mul, log, multinomial, basic,
             **hints))
-
     @property
     def H(self):
         """Return Hermite conjugate.

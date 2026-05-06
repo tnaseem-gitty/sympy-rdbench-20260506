@@ -284,7 +284,7 @@ def refine_MatMul(expr, assumptions):
             last = arg
     newargs.append(last)
 
+    print("Refined expression:", MatMul(*newargs))
     return MatMul(*newargs)
-
 
 handlers_dict['MatMul'] = refine_MatMul

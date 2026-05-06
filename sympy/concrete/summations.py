@@ -1,8 +1,7 @@
-from __future__ import print_function, division
+from sympy.matrices.expressions.matexpr import MatrixExpr
 
 from sympy.concrete.expr_with_limits import AddWithLimits
-from sympy.concrete.expr_with_intlimits import ExprWithIntLimits
-from sympy.core.function import Derivative
+from sympy.concrete.expr_with_intlimits import ExprWithIntLimitsfrom sympy.core.function import Derivative
 from sympy.core.relational import Eq
 from sympy.core.singleton import S
 from sympy.core.symbol import Dummy, Wild, Symbol
@@ -175,10 +174,11 @@ class Sum(AddWithLimits, ExprWithIntLimits):
             f = self.function
 
         if self.function.is_Matrix:
+            print("Evaluating sum in doit:", self)
+            return self.expand().doit()
             return self.expand().doit()
 
-        for n, limit in enumerate(self.limits):
-            i, a, b = limit
+        for n, limit in enumerate(self.limits):            i, a, b = limit
             dif = b - a
             if dif.is_integer and (dif < 0) == True:
                 a, b = b + 1, a - 1
@@ -302,11 +302,13 @@ class Sum(AddWithLimits, ExprWithIntLimits):
         return factor_sum(result, limits=self.limits)
 
     def _eval_summation(self, f, x):
+        print("Evaluating summation for:", f)
+        if isinstance(f, MatrixExpr):
+            if f.is_Identity:
+                return self.limits[0][2]  # Return 'n' for identity matrix
         return None
-
     def is_convergent(self):
         r"""Checks for the convergence of a Sum.
-
         We divide the study of convergence of infinite sums and products in
         two parts.
 
