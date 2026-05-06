@@ -333,12 +333,16 @@ def _check_homomorphism(domain, codomain, images):
             # both indices
             while i < len(r):
                 power = r_arr[j][1]
-                if isinstance(domain, PermutationGroup) and r[i] in gens:
-                    s = domain.generators[gens.index(r[i])]
+                if isinstance(domain, PermutationGroup):
+                    if r[i] in gens:
+                        s = domain.generators[gens.index(r[i])]
+                    elif r[i]**-1 in gens:
+                        s = domain.generators[gens.index(r[i]**-1)]**-1
+                    else:
+                        s = r[i]
                 else:
                     s = r[i]
-                if s in images:
-                    w = w*images[s]**power
+                if s in images:                    w = w*images[s]**power
                 elif s**-1 in images:
                     w = w*images[s**-1]**power
                 i += abs(power)
