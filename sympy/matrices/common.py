@@ -378,10 +378,11 @@ class MatrixShaping(MatrixRequired):
             return cls._new()
 
         kls = type(args[0])
+        if all(arg.rows == 0 for arg in args):
+            return kls.zeros(0, sum(arg.cols for arg in args))
         return reduce(kls.row_join, args)
 
-    def reshape(self, rows, cols):
-        """Reshape the matrix. Total number of elements must remain the same.
+    def reshape(self, rows, cols):        """Reshape the matrix. Total number of elements must remain the same.
 
         Examples
         ========
