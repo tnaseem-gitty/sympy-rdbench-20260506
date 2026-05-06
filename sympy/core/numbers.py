@@ -1625,6 +1625,13 @@ class Rational(Number):
             q = 1
             gcd = 1
 
+        # New code to handle string inputs for both p and q
+        if isinstance(p, str) and isinstance(q, str):
+            fp = fractions.Fraction(p)
+            fq = fractions.Fraction(q)
+            p = fp / fq
+            return Rational(p.numerator, p.denominator, 1)
+
         if not isinstance(p, SYMPY_INTS):
             p = Rational(p)
             q *= p.q
