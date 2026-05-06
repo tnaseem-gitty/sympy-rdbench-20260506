@@ -870,43 +870,40 @@ class For(Token):
 
 
 class String(Token):
-    """ SymPy object representing a string.
-
-    Atomic object which is not an expression (as opposed to Symbol).
+    """ Represents a string
 
     Parameters
     ==========
 
     text : str
-
-    Examples
-    ========
-
-    >>> from sympy.codegen.ast import String
-    >>> f = String('foo')
-    >>> f
-    foo
-    >>> str(f)
-    'foo'
-    >>> f.text
-    'foo'
-    >>> print(repr(f))
-    String('foo')
+        The string value.
 
     """
-    __slots__ = ('text',)
-    not_in_args = ['text']
-    is_Atom = True
+    __slots__ = ['text']
+    defaults = {'text': ''}
 
     @classmethod
-    def _construct_text(cls, text):
-        if not isinstance(text, str):
-            raise TypeError("Argument text is not a string type.")
-        return text
+    def _new(cls, text=None):
+        if text is None:
+            text = ''
+        obj = super().__new__(cls)
+        obj.text = str(text)
+        return obj
+
+    def __new__(cls, text=''):
+        return cls._new(text)
 
     def _sympystr(self, printer, *args, **kwargs):
         return self.text
 
+    def __eq__(self, other):
+        if isinstance(other, String):
+            return self.text == other.text
+        return NotImplemented
+
+    @property
+    def args(self):
+        return (self.text,)
 
 class QuotedString(String):
     """ Represents a string which should be printed with quotes. """
