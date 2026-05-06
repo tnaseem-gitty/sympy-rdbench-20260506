@@ -469,6 +469,7 @@ def kernS(s):
     from random import choice
     from sympy.core.symbol import Symbol
     hit = False
+    kern = '_'  # Initialize kern here
     quoted = '"' in s or "'" in s
     if '(' in s and not quoted:
         if s.count('(') != s.count(")"):
@@ -509,7 +510,6 @@ def kernS(s):
             i = j + 2  # the first char after 2nd )
         if ' ' in s:
             # get a unique kern
-            kern = '_'
             while kern in s:
                 kern += choice(string.ascii_letters + string.digits)
             s = s.replace(' ', kern)
@@ -524,7 +524,6 @@ def kernS(s):
                 s = olds  # maybe it didn't like the kern; use un-kerned s
                 hit = False
                 continue
-            expr = sympify(s)  # let original error raise
 
     if not hit:
         return expr
