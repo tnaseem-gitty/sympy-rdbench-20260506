@@ -235,9 +235,9 @@ class Product(ExprWithIntLimits):
 
     def _eval_product(self, term, limits):
         from sympy.concrete.delta import deltaproduct, _has_simple_delta
+        # from sympy.functions import q_pochhammer
         from sympy.concrete.summations import summation
         from sympy.functions import KroneckerDelta, RisingFactorial
-
         (k, a, n) = limits
 
         if k not in term.free_symbols:
@@ -253,11 +253,11 @@ class Product(ExprWithIntLimits):
 
         dif = n - a
         if dif.is_Integer:
-            return Mul(*[term.subs(k, a + i) for i in range(dif + 1)])
+            print(f"RisingFactorial(2**(-a), dif + 1): {RisingFactorial(2**(-a), dif + 1)}")
+            return RisingFactorial(2**(-a), dif + 1) * Mul(*[term.subs(k, a + i) for i in range(dif + 1)])
 
         elif term.is_polynomial(k):
             poly = term.as_poly(k)
-
             A = B = Q = S.One
 
             all_roots = roots(poly)
