@@ -232,11 +232,13 @@ def _sqrtdenest0(expr):
                         return _sqrtdenest_rec(n)
                     except SqrtdenestStopIteration:
                         pass
-                expr = sqrt(_mexpand(Add(*[_sqrtdenest0(x) for x in args])))
+            try:
+                return _sqrtdenest1(expr)
+            except IndexError:
+                return expr
             return _sqrtdenest1(expr)
         else:
-            n, d = [_sqrtdenest0(i) for i in (n, d)]
-            return n/d
+            n, d = [_sqrtdenest0(i) for i in (n, d)]            return n/d
 
     if isinstance(expr, Add):
         cs = []
