@@ -336,6 +336,29 @@ def _hermite_normal_form_modulo_D(A, D):
     return DomainMatrix(W, (m, m), ZZ).to_dense()
 
 
+def add_columns_mod_R(m, R, i, j, a, b, c, d):
+    # replace m[:, i] by (a*m[:, i] + b*m[:, j]) % R
+    # and m[:, j] by (c*m[:, i] + d*m[:, j]) % R
+    for k in range(len(m)):
+        e = m[k][i]
+        m[k][i] = symmetric_residue((a * e + b * m[k][j]) % R, R)
+        m[k][j] = symmetric_residue((c * e + d * m[k][j]) % R, R)
+
+def add_columns(m, i, j, a, b, c, d):
+    # replace m[:, i] by a*m[:, i] + b*m[:, j]
+    # and m[:, j] by c*m[:, i] + d*m[:, j]
+    for k in range(len(m)):
+        e = m[k][i]
+        m[k][i] = a*e + b*m[k][j]
+        m[k][j] = c*e + d*m[k][j]
+
+def _gcdex(a, b):
+    if not b:
+        return 1, 0, a
+    q, r = divmod(a, b)
+    x, y, g = _gcdex(b, r)
+    return y, x - q*y, g
+
 def hermite_normal_form(A, *, D=None, check_rank=False):
     r"""
     Compute the Hermite Normal Form of :py:class:`~.DomainMatrix` *A* over
@@ -382,22 +405,64 @@ def hermite_normal_form(A, *, D=None, check_rank=False):
 
     DMDomainError
         If the domain of the matrix is not :ref:`ZZ`, or
-        if *D* is given but is not in :ref:`ZZ`.
+        if *D* is not a positive integer.
 
     DMShapeError
         If the mod *D* algorithm is used but the matrix has more rows than
         columns.
 
-    References
-    ==========
-
-    .. [1] Cohen, H. *A Course in Computational Algebraic Number Theory.*
-       (See Algorithms 2.4.5 and 2.4.8.)
-
     """
     if not A.domain.is_ZZ:
         raise DMDomainError('Matrix must be over domain ZZ.')
-    if D is not None and (not check_rank or A.convert_to(QQ).rank() == A.shape[0]):
-        return _hermite_normal_form_modulo_D(A, D)
+    if D is not None and (not ZZ.of_type(D) or D < 1):
+        raise DMDomainError('Modulus D must be positive element of domain ZZ.')
+
+    m, n = A.shape
+    A = A.to_dense().rep.copy()
+    W = defaultdict(dict)
+
+    if D is None:
+        # Use the standard algorithm
+        for i in range(min(m, n)):
+            for j in range(i + 1, n):
+                while A[i][j] != 0:
+                    q = A[i][i] // A[i][j]
+                    for k in range(i, m):
+                        A[k][i], A[k][j] = A[k][j], A[k][i] - q * A[k][j]
+            if A[i][i] < 0:
+                for k in range(i, m):
+                    A[k][i] = -A[k][i]
+        for i in range(m):
+            for j in range(n):
+                W[i][j] = A[i][j]
     else:
-        return _hermite_normal_form(A)
+        # Use the modular algorithm
+        if n < m:
+            raise DMShapeError('Matrix must have at least as many columns as rows.')
+        k = n
+        R = D
+        for i in range(m - 1, -1, -1):
+            k -= 1
+            for j in range(k - 1, -1, -1):
+                if A[i][j] != 0:
+                    u, v, d = _gcdex(A[i][k], A[i][j])
+                    r, s = A[i][k] // d, A[i][j] // d
+                    add_columns_mod_R(A, R, k, j, u, v, -s, r)
+            b = A[i][k]
+            if b == 0:
+                A[i][k] = b = R
+            u, v, d = _gcdex(b, R)
+            for ii in range(m):
+                W[ii][i] = u*A[ii][k] % R
+            if W[i][i] == 0:
+                W[i][i] = R
+            for j in range(i + 1, m):
+                q = W[i][j] // W[i][i]
+                add_columns(W, j, i, 1, -q, 0, 1)
+            R //= d
+        # Add remaining columns
+        for j in range(m, n):
+            for i in range(m):
+                W[i][j] = A[i][j]
+
+    return DomainMatrix(W, (m, n), ZZ).to_dense()
