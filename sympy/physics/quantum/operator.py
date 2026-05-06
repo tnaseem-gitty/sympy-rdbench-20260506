@@ -306,14 +306,11 @@ class IdentityOperator(Operator):
         return r'{\mathcal{I}}'
 
     def __mul__(self, other):
-
-        if isinstance(other, Operator):
+        if isinstance(other, Operator) or isinstance(other, Dagger):
             return other
-
         return Mul(self, other)
 
-    def _represent_default_basis(self, **options):
-        if not self.N or self.N == oo:
+    def _represent_default_basis(self, **options):        if not self.N or self.N == oo:
             raise NotImplementedError('Cannot represent infinite dimensional' +
                                       ' identity operator as a matrix')
 
