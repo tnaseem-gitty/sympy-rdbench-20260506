@@ -5941,21 +5941,25 @@ def _symbolic_factor_list(expr, opt, method):
                 factors.extend([(f, k*exp) for f, k in _factors])
             else:
                 other = []
-
                 for f, k in _factors:
                     if f.as_expr().is_positive:
                         factors.append((f, k*exp))
                     else:
                         other.append((f, k))
-
-                factors.append((_factors_product(other), exp))
-
+                combined_factor = _factors_product(other)
+                combined_exp = exp
+                for i, (f, k) in enumerate(factors):
+                    if f == combined_factor:
+                        combined_exp += k
+                        factors[i] = (f, combined_exp)
+                        break
+                else:
+                    factors.append((combined_factor, combined_exp))
+    return coeff, factors
     return coeff, factors
 
-
 def _symbolic_factor(expr, opt, method):
-    """Helper function for :func:`_factor`. """
-    if isinstance(expr, Expr):
+    """Helper function for :func:`_factor`. """    if isinstance(expr, Expr):
         if hasattr(expr,'_eval_factor'):
             return expr._eval_factor()
         coeff, factors = _symbolic_factor_list(together(expr, fraction=opt['fraction']), opt, method)
@@ -5995,11 +5999,17 @@ def _generic_factor_list(expr, gens, args, method):
                     f, _ = _poly_from_expr(f, _opt)
                     factors[i] = (f, k)
 
-        fp = _sorted_factors(fp, method)
+        combined_factors = []
+        for f, k in fp:
+            if combined_factors and combined_factors[-1][1] == k:
+                combined_factors[-1] = (combined_factors[-1][0] * f, k)
+            else:
+                combined_factors.append((f, k))
+        fp = combined_factors
+
         fq = _sorted_factors(fq, method)
 
-        if not opt.polys:
-            fp = [(f.as_expr(), k) for f, k in fp]
+        if not opt.polys:            fp = [(f.as_expr(), k) for f, k in fp]
             fq = [(f.as_expr(), k) for f, k in fq]
 
         coeff = cp/cq
@@ -6008,9 +6018,9 @@ def _generic_factor_list(expr, gens, args, method):
             return coeff, fp
         else:
             return coeff, fp, fq
+            return coeff, fp, fq
     else:
         raise PolynomialError("a polynomial expected, got %s" % expr)
-
 
 def _generic_factor(expr, gens, args, method):
     """Helper function for :func:`sqf` and :func:`factor`. """
