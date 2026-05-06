@@ -212,21 +212,13 @@ class ConditionSet(Set):
             return self
         sym, cond, base = self.args
         if old == sym:
-            # we try to be as lenient as possible to allow
-            # the dummy symbol to be changed
+            # Existing code for symbol substitution
             base = base.subs(old, new)
             if isinstance(new, Symbol):
-                # if the assumptions don't match, the cond
-                # might evaluate or change
                 if (new.assumptions0 == old.assumptions0 or
                         len(new.assumptions0) == 1 and
                         old.is_commutative == new.is_commutative):
                     if base != self.base_set:
-                        # it will be aggravating to have the dummy
-                        # symbol change if you are trying to target
-                        # the base set so if the base set is changed
-                        # leave the dummy symbol alone -- a second
-                        # subs will be needed to change the dummy
                         return self.func(sym, cond, base)
                     else:
                         return self.func(new, cond.subs(old, new), base)
@@ -236,15 +228,14 @@ class ConditionSet(Set):
                     assumptions or one having a single assumption
                     having the same commutativity.
                 '''))
-            # don't target cond: it is there to tell how
-            # the base set should be filtered and if new is not in
-            # the base set then this substitution is ignored
             return self.func(sym, cond, base)
-        cond = self.condition.subs(old, new)
-        base = self.base_set.subs(old, new)
-        if cond is S.true:
-            return ConditionSet(new, Contains(new, base), base)
-        return self.func(self.sym, cond, base)
+        else:
+            # Handle substitutions within condition and base set
+            new_cond = cond.subs(old, new)
+            new_base = base.subs(old, new)
+            if new_cond != cond or new_base != base:
+                return self.func(sym, new_cond, new_base)
+        return self
 
     def dummy_eq(self, other, symbol=None):
         if not isinstance(other, self.func):
