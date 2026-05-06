@@ -387,12 +387,21 @@ class Relational(Boolean, EvalfMixin):
     __bool__ = __nonzero__
 
     def _eval_as_set(self):
-        # self is univariate and periodicity(self, x) in (0, None)
         from sympy.solvers.inequalities import solve_univariate_inequality
+        from sympy.sets import ConditionSet
+        from sympy import S
         syms = self.free_symbols
-        assert len(syms) == 1
+        if len(syms) != 1:
+            return ConditionSet(tuple(syms), self, S.Reals)
         x = syms.pop()
-        return solve_univariate_inequality(self, x, relational=False)
+        try:
+            return solve_univariate_inequality(self, x, relational=False)
+        except NotImplementedError:
+            return ConditionSet(x, self, S.Reals)
+        try:
+            return solve_univariate_inequality(self, x, relational=False)
+        except NotImplementedError:
+            return ConditionSet(x, self, self.domain)
 
     @property
     def binary_symbols(self):
