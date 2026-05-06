@@ -127,12 +127,11 @@ def is_subset_sets(a, b): # noqa:F811
     return False
 
 @dispatch(Rationals, Reals)  # type: ignore # noqa:F811
-def is_subset_sets(a, b): # noqa:F811
-    return True
+def is_subset_sets(a, b):  # noqa:F811
+    return False
 
 @dispatch(Rationals, Range)  # type: ignore # noqa:F811
-def is_subset_sets(a, b): # noqa:F811
-    return False
+def is_subset_sets(a, b): # noqa:F811    return False
 
 @dispatch(ProductSet, FiniteSet)  # type: ignore # noqa:F811
 def is_subset_sets(a_ps, b_fs): # noqa:F811

@@ -1389,16 +1389,22 @@ class Intersection(Set, LatticeOp):
         raise NotImplementedError()
 
     def _contains(self, other):
-        return And(*[set.contains(other) for set in self.args])
-
-    def __iter__(self):
+        if S.Reals in self.args:
+            real_sets = [set for set in self.args if set != S.Reals]
+            if not real_sets:
+                return S.Reals.contains(other)
+            return And(*[set.contains(other) for set in real_sets])
         sets_sift = sift(self.args, lambda x: x.is_iterable)
-
-        completed = False
+        candidates = sets_sift[True] + sets_sift[None]
+        candidates = sets_sift[True] + sets_sift[None]
+        candidates = sets_sift[True] + sets_sift[None]
+        candidates = sets_sift[True] + sets_sift[None]
+        candidates = sets_sift[True] + sets_sift[None]
+        candidates = sets_sift[True] + sets_sift[None]
+        sets_sift = sift(self.args, lambda x: x.is_iterable)
         candidates = sets_sift[True] + sets_sift[None]
 
-        finite_candidates, others = [], []
-        for candidate in candidates:
+        finite_candidates, others = [], []        for candidate in candidates:
             length = None
             try:
                 length = len(candidate)
