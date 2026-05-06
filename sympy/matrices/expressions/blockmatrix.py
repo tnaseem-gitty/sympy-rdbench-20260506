@@ -1,8 +1,7 @@
-from __future__ import print_function, division
+from sympy import S
 
 from sympy import ask, Q
-from sympy.core import Basic, Add
-from sympy.core.compatibility import range
+from sympy.core import Basic, Addfrom sympy.core.compatibility import range
 from sympy.strategies import typed, exhaust, condition, do_one, unpack
 from sympy.strategies.traverse import bottom_up
 from sympy.utilities import sift
@@ -162,14 +161,18 @@ class BlockMatrix(MatrixExpr):
             and self.colblocksizes == other.colblocksizes)
 
     def _blockmul(self, other):
-        if (isinstance(other, BlockMatrix) and
-                self.colblocksizes == other.rowblocksizes):
-            return BlockMatrix(self.blocks*other.blocks)
-
+        if isinstance(other, BlockMatrix) and self.colblocksizes == other.rowblocksizes:
+            blocks = self.blocks * other.blocks
+            new_blocks = blocks.copy()
+            for i in range(blocks.shape[0]):
+                for j in range(blocks.shape[1]):
+                    if blocks[i, j] is S.Zero:
+                        new_blocks[i, j] = ZeroMatrix(self.blocks[i, j].rows, self.blocks[i, j].cols)
+            return BlockMatrix(new_blocks)
+        return self * other
         return self * other
 
-    def _blockadd(self, other):
-        if (isinstance(other, BlockMatrix)
+    def _blockadd(self, other):        if (isinstance(other, BlockMatrix)
                 and self.structurally_equal(other)):
             return BlockMatrix(self.blocks + other.blocks)
 
