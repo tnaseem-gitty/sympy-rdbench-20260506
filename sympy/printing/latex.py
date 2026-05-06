@@ -139,34 +139,32 @@ class LatexPrinter(Printer):
         Printer.__init__(self, settings)
 
         if 'mode' in self._settings:
-            valid_modes = ['inline', 'plain', 'equation',
-                           'equation*']
+            valid_modes = ['inline', 'plain', 'equation', 'equation*']
             if self._settings['mode'] not in valid_modes:
-                raise ValueError("'mode' must be one of 'inline', 'plain', "
-                    "'equation' or 'equation*'")
+                raise ValueError("'mode' must be one of 'inline', 'plain', 'equation' or 'equation*'")
 
-        if self._settings['fold_short_frac'] is None and \
-                self._settings['mode'] == 'inline':
+        if self._settings['fold_short_frac'] is None and self._settings['mode'] == 'inline':
             self._settings['fold_short_frac'] = True
 
-        mul_symbol_table = {
-            None: r" ",
+        mul_symbol_table = {            None: r" ",
             "ldot": r" \,.\, ",
             "dot": r" \cdot ",
             "times": r" \times "
         }
 
-        self._settings['mul_symbol_latex'] = \
-            mul_symbol_table[self._settings['mul_symbol']]
+        mul_symbol = self._settings['mul_symbol']
+        if mul_symbol in mul_symbol_table:
+            self._settings['mul_symbol_latex'] = mul_symbol_table[mul_symbol]
+            self._settings['mul_symbol_latex_numbers'] = mul_symbol_table[mul_symbol or 'dot']
+        else:
+            self._settings['mul_symbol_latex'] = f" {mul_symbol} "
+            self._settings['mul_symbol_latex_numbers'] = f" {mul_symbol} "
 
-        self._settings['mul_symbol_latex_numbers'] = \
-            mul_symbol_table[self._settings['mul_symbol'] or 'dot']
-
+        self._delim_dict = {'(': ')', '[': ']'}
         self._delim_dict = {'(': ')', '[': ']'}
 
     def parenthesize(self, item, level, strict=False):
-        prec_val = precedence_traditional(item)
-        if (prec_val < level) or ((not strict) and prec_val <= level):
+        prec_val = precedence_traditional(item)        if (prec_val < level) or ((not strict) and prec_val <= level):
             return r"\left(%s\right)" % self._print(item)
         else:
             return self._print(item)
