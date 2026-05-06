@@ -85,5 +85,26 @@ class Dagger(adjoint):
             return obj
         return Expr.__new__(cls, arg)
 
-adjoint.__name__ = "Dagger"
-adjoint._sympyrepr = lambda a, b: "Dagger(%s)" % b._print(a.args[0])
+    def __mul__(self, other):
+        from sympy.physics.quantum.operator import IdentityOperator, Operator
+        from sympy import Mul
+        if isinstance(other, IdentityOperator):
+            return self
+        if isinstance(other, Mul):
+            return Mul(*[self * arg for arg in other.args]).simplify_identity()
+        result = super().__mul__(other)
+        if isinstance(result, Operator):
+            return result.simplify_identity()
+        return result
+
+    def __rmul__(self, other):
+        from sympy.physics.quantum.operator import IdentityOperator, Operator
+        from sympy import Mul
+        if isinstance(other, IdentityOperator):
+            return self
+        if isinstance(other, Mul):
+            return Mul(*[arg * self for arg in other.args]).simplify_identity()
+        result = super().__rmul__(other)
+        if isinstance(result, Operator):
+            return result.simplify_identity()
+        return result

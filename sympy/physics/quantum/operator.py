@@ -97,6 +97,33 @@ class Operator(QExpr):
     .. [1] https://en.wikipedia.org/wiki/Operator_%28physics%29
     .. [2] https://en.wikipedia.org/wiki/Observable
     """
+    def simplify_identity(self):
+        from sympy import Mul
+        from sympy.physics.quantum.dagger import Dagger
+        if isinstance(self, Mul):
+            args = []
+            for arg in self.args:
+                if isinstance(arg, (Operator, Dagger)):
+                    arg = arg.simplify_identity()
+                if not isinstance(arg, IdentityOperator):
+                    args.append(arg)
+            if not args:
+                return IdentityOperator()
+            elif len(args) == 1:
+                return args[0]
+            else:
+                return Mul(*args)
+        elif isinstance(self, Dagger):
+            return Dagger(self.args[0].simplify_identity())
+        return self
+
+    def __mul__(self, other):
+        result = super().__mul__(other)
+        return result.simplify_identity()
+
+    def __rmul__(self, other):
+        result = super().__rmul__(other)
+        return result.simplify_identity()
 
     @classmethod
     def default_args(self):
@@ -306,11 +333,21 @@ class IdentityOperator(Operator):
         return r'{\mathcal{I}}'
 
     def __mul__(self, other):
-
         if isinstance(other, Operator):
             return other
-
-        return Mul(self, other)
+        if isinstance(other, Dagger) and isinstance(other.args[0], Operator):
+            return other.args[0].adjoint()
+        if isinstance(other, Mul):
+            return Mul(*[self * arg for arg in other.args])
+        return other
+    def __rmul__(self, other):
+        if isinstance(other, Operator):
+            return other
+        if isinstance(other, Dagger) and isinstance(other.args[0], Operator):
+            return other.args[0].adjoint()
+        if isinstance(other, Mul):
+            return Mul(*[arg * self for arg in other.args])
+        return other
 
     def _represent_default_basis(self, **options):
         if not self.N or self.N == oo:
