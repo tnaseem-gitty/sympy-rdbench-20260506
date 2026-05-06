@@ -1611,11 +1611,12 @@ class Rational(Number):
                         p, q = pq
                         fp = fractions.Fraction(p)
                         fq = fractions.Fraction(q)
-                        p = fp/fq
+                        p = fp / fq
+                    else:
+                        p = pq[0]
                     try:
                         p = fractions.Fraction(p)
-                    except ValueError:
-                        pass  # error will raise below
+                    except ValueError:                        pass  # error will raise below
                     else:
                         return Rational(p.numerator, p.denominator, 1)
 
