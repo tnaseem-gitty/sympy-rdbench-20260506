@@ -1109,10 +1109,15 @@ class EvaluateFalseTransformer(ast.NodeTransformer):
         ast.BitOr: 'Or',
         ast.BitAnd: 'And',
         ast.BitXor: 'Not',
+        ast.Lt: 'Lt',
+        ast.Gt: 'Gt',
+        ast.LtE: 'Le',
+        ast.GtE: 'Ge',
+        ast.Eq: 'Eq',
+        ast.NotEq: 'Ne'
     }
     functions = (
-        'Abs', 'im', 're', 'sign', 'arg', 'conjugate',
-        'acos', 'acot', 'acsc', 'asec', 'asin', 'atan',
+        'Abs', 'im', 're', 'sign', 'arg', 'conjugate',        'acos', 'acot', 'acsc', 'asec', 'asin', 'atan',
         'acosh', 'acoth', 'acsch', 'asech', 'asinh', 'atanh',
         'cos', 'cot', 'csc', 'sec', 'sin', 'tan',
         'cosh', 'coth', 'csch', 'sech', 'sinh', 'tanh',
