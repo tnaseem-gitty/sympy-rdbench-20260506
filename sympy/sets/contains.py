@@ -45,4 +45,8 @@ class Contains(BooleanFunction):
             isinstance(i, (Eq, Ne))])
 
     def as_set(self):
-        raise NotImplementedError()
+        from sympy.sets import ConditionSet
+        result = self.args[1].contains(self.args[0])
+        if isinstance(result, Contains):
+            return ConditionSet(self.args[0], self)
+        return result
