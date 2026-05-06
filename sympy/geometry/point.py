@@ -216,7 +216,22 @@ class Point(GeometryEntity):
         try:
             s, o = Point._normalize_dimension(self, Point(other, evaluate=False))
         except TypeError:
-            raise GeometryError("Don't know how to add {} and a Point object".format(other))
+            from sympy import Mul
+            if isinstance(other, Mul):
+                scalar = 1
+                point = None
+                for arg in other.args:
+                    if isinstance(arg, Point):
+                        point = arg
+                    else:
+                        scalar *= arg
+                if point is not None:
+                    s = self.args
+                    o = [scalar * coord for coord in point.args]
+                else:
+                    raise GeometryError("Don't know how to add {} and a Point object".format(other))
+            else:
+                raise GeometryError("Don't know how to add {} and a Point object".format(other))
 
         coords = [simplify(a + b) for a, b in zip(s, o)]
         return Point(coords, evaluate=False)
