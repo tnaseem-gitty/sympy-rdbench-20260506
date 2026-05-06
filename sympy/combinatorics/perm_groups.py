@@ -2198,20 +2198,24 @@ class PermutationGroup(Basic):
                 for i, r in enumerate(rep_blocks):
                     if len(r) > len(rep) and rep.issubset(r):
                         # i-th block system is not minimal
-                        del num_blocks[i], blocks[i]
-                        to_remove.append(rep_blocks[i])
+                        to_remove.append(i)
                     elif len(r) < len(rep) and r.issubset(rep):
                         # the system being checked is not minimal
                         minimal = False
                         break
-                # remove non-minimal representative blocks
-                rep_blocks = [r for r in rep_blocks if r not in to_remove]
+                
+                if not minimal:
+                    continue
 
-                if minimal and num_block not in num_blocks:
+                # remove non-minimal representative blocks
+                rep_blocks = [r for i, r in enumerate(rep_blocks) if i not in to_remove]
+                num_blocks = [nb for i, nb in enumerate(num_blocks) if i not in to_remove]
+                blocks = [b for i, b in enumerate(blocks) if i not in to_remove]
+
+                if num_block not in num_blocks:
                     blocks.append(block)
                     num_blocks.append(num_block)
                     rep_blocks.append(rep)
-        return blocks
 
     @property
     def is_solvable(self):
@@ -4352,12 +4356,14 @@ class PermutationGroup(Basic):
             return _sylow_reduce(mu, nu)
 
         blocks = self.minimal_blocks()
-        if len(blocks) > 1:
+        # minimal_blocks() may return None for some groups (e.g., dihedral groups)
+        # In such cases, we skip the block-related logic and proceed with element order search
+        if blocks is not None and len(blocks) > 1:
             # apply _sylow_reduce to block system actions
             mu = block_homomorphism(self, blocks[0])
             nu = block_homomorphism(self, blocks[1])
             return _sylow_reduce(mu, nu)
-        elif len(blocks) == 1:
+        elif blocks is not None and len(blocks) == 1:
             block = list(blocks)[0]
             if any(e != 0 for e in block):
                 # self is imprimitive
@@ -4365,6 +4371,8 @@ class PermutationGroup(Basic):
                 if not is_p_group(mu.image())[0]:
                     S = mu.image().sylow_subgroup(p)
                     return mu.invert_subgroup(S).sylow_subgroup(p)
+        
+        # If blocks is None or empty, continue with the next part of the algorithm
 
         # find an element of order p
         g = self.random()
