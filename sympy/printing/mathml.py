@@ -772,6 +772,11 @@ class MathMLPresentationPrinter(MathMLPrinterBase):
             else:
                 return s
 
+        # Check if the symbol name ends with a number
+        if sym.name[-1].isdigit():
+            x.appendChild(self.dom.createTextNode(sym.name))
+            return x
+
         name, supers, subs = split_super_sub(sym.name)
         name = translate(name)
         supers = [translate(sup) for sup in supers]
