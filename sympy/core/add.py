@@ -530,10 +530,15 @@ class Add(Expr, AssocOp):
             return False
 
     def _eval_is_zero(self):
+        from sympy import simplify
         if self.is_commutative is False:
-            # issue 10528: there is no way to know if a nc symbol
-            # is zero or not
             return
+        simplified = simplify(self)
+        if simplified.is_zero:
+            return True
+        if simplified.is_zero is False:
+            return False
+        # If simplify couldn't determine, fall back to original logic
         nz = []
         z = 0
         im_or_z = False
@@ -564,6 +569,7 @@ class Add(Expr, AssocOp):
                 return False
         if b.is_zero is False:
             return False
+        return None
 
     def _eval_is_odd(self):
         l = [f for f in self.args if not (f.is_even is True)]
