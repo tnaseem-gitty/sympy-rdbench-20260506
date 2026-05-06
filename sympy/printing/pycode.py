@@ -1,15 +1,9 @@
-"""
-Python code printers
-
-This module contains python code printers for plain python as well as NumPy & SciPy enabled code.
-"""
-
-
 from collections import defaultdict
 from itertools import chain
 from sympy.core import S
 from .precedence import precedence
 from .codeprinter import CodePrinter
+
 
 _kw_py2and3 = {
     'and', 'as', 'assert', 'break', 'class', 'continue', 'def', 'del', 'elif',
@@ -356,6 +350,10 @@ class PythonCodePrinter(AbstractPythonCodePrinter):
     def _print_Not(self, expr):
         PREC = precedence(expr)
         return self._operators['not'] + self.parenthesize(expr.args[0], PREC)
+
+    def _print_Indexed(self, expr):
+        base, *index = expr.args
+        return "{}[{}]".format(str(base), ", ".join([self._print(ind) for ind in index]))
 
 
 for k in PythonCodePrinter._kf:
