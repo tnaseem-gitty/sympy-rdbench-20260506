@@ -12,6 +12,9 @@ from typing import Any, Dict
 from sympy.core.function import AppliedUndef
 from sympy.core.mul import Mul
 from mpmath.libmp import repr_dps, to_str as mlib_to_str
+from sympy.utilities.iterables import default_sort_key
+
+from .printer import Printer
 
 from .printer import Printer
 
@@ -47,6 +50,16 @@ class ReprPrinter(Printer):
             return "<'%s.%s'>" % (expr.__module__, expr.__name__)
         else:
             return str(expr)
+
+    def _print_set(self, expr):
+        if not expr:
+            return "set()"
+        return "{%s}" % self.reprify(sorted(expr, key=default_sort_key), ", ")
+
+    def _print_dict(self, expr):
+        if not expr:
+            return "{}"
+        return "{%s}" % self.reprify(sorted(expr.items(), key=lambda x: default_sort_key(x[0])), ", ")
 
     def _print_Add(self, expr, order=None):
         args = self._as_ordered_terms(expr, order=order)
