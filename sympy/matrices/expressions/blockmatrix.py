@@ -79,14 +79,14 @@ class BlockMatrix(MatrixExpr):
     def __new__(cls, *args, **kwargs):
         from sympy.matrices.immutable import ImmutableDenseMatrix
         from sympy.utilities.iterables import is_sequence
-        isMat = lambda i: getattr(i, 'is_Matrix', False)
-        if len(args) != 1 or \
-                not is_sequence(args[0]) or \
-                len(set([isMat(r) for r in args[0]])) != 1:
+        isMat = lambda i: isinstance(i, MatrixExpr)
+        if len(args) != 1 or not is_sequence(args[0]):
             raise ValueError(filldedent('''
                 expecting a sequence of 1 or more rows
                 containing Matrices.'''))
         rows = args[0] if args else []
+        if not rows:
+            return ZeroMatrix(0, 0)
         if not isMat(rows):
             if rows and isMat(rows[0]):
                 rows = [rows]  # rows is not list of lists or []
@@ -107,16 +107,6 @@ class BlockMatrix(MatrixExpr):
                     if not ok:
                         break
             if not ok:
-                # same total cols in each row
-                ok = len(set([
-                    sum([i.cols for i in r]) for r in rows])) == 1
-                if blocky and ok:
-                    raise ValueError(filldedent('''
-                        Although this matrix is comprised of blocks,
-                        the blocks do not fill the matrix in a
-                        size-symmetric fashion. To create a full matrix
-                        from these arguments, pass them directly to
-                        Matrix.'''))
                 raise ValueError(filldedent('''
                     When there are not the same number of rows in each
                     row's matrices or there are not the same number of
@@ -126,7 +116,9 @@ class BlockMatrix(MatrixExpr):
                     Matrix.irregular.'''))
         mat = ImmutableDenseMatrix(rows, evaluate=False)
         obj = Basic.__new__(cls, mat)
+        obj._block_structure = mat
         return obj
+
 
     @property
     def shape(self):
@@ -162,18 +154,32 @@ class BlockMatrix(MatrixExpr):
             and self.colblocksizes == other.colblocksizes)
 
     def _blockmul(self, other):
+        from sympy import ZeroMatrix, MatrixSymbol
+        from sympy.core.numbers import Zero
+        from sympy.matrices.dense import MutableDenseMatrix
         if (isinstance(other, BlockMatrix) and
                 self.colblocksizes == other.rowblocksizes):
-            return BlockMatrix(self.blocks*other.blocks)
-
+            result = []
+            for i in range(self.blockshape[0]):
+                row = []
+                for j in range(other.blockshape[1]):
+                    elem = None
+                    for k in range(self.blockshape[1]):
+                        term = self.blocks[i,k] * other.blocks[k,j]
+                        if elem is None:
+                            elem = term
+                        elif not isinstance(term, Zero):
+                            if isinstance(elem, Zero):
+                                elem = term
+                            else:
+                                elem += term
+                    if isinstance(elem, Zero):
+                        elem = ZeroMatrix(self.blocks[i,0].rows, other.blocks[0,j].cols)
+                    row.append(elem)
+                result.append(row)
+            return BlockMatrix(result)
         return self * other
 
-    def _blockadd(self, other):
-        if (isinstance(other, BlockMatrix)
-                and self.structurally_equal(other)):
-            return BlockMatrix(self.blocks + other.blocks)
-
-        return self + other
 
     def _eval_transpose(self):
         # Flip all the individual matrices
