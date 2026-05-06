@@ -4038,24 +4038,27 @@ class Poly(Expr):
         return g.sub(f)
 
     @_sympifyit('g', NotImplemented)
+
     def __mul__(f, g):
+        if isinstance(g, (Symbol, Expr)):
+            return f.mul(f.__class__(g, *f.gens))
         if not g.is_Poly:
             try:
                 g = f.__class__(g, *f.gens)
             except PolynomialError:
                 return f.as_expr()*g
-
         return f.mul(g)
 
     @_sympifyit('g', NotImplemented)
     def __rmul__(f, g):
+        if isinstance(g, (Symbol, Expr)):
+            return f.mul(f.__class__(g, *f.gens))
         if not g.is_Poly:
             try:
                 g = f.__class__(g, *f.gens)
             except PolynomialError:
                 return g*f.as_expr()
-
-        return g.mul(f)
+        return f.mul(g)
 
     @_sympifyit('n', NotImplemented)
     def __pow__(f, n):
