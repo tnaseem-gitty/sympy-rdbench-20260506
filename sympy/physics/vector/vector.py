@@ -55,14 +55,15 @@ class Vector(object):
     def __hash__(self):
         return hash(tuple(self.args))
 
-    def __add__(self, other):
-        """The add operator for Vector. """
-        other = _check_vector(other)
-        return Vector(self.args + other.args)
+def __add__(self, other):
+    """The add operator for Vector. """
+    if other == 0:
+        return self
+    other = _check_vector(other)
+    return Vector(self.args + other.args)
 
     def __and__(self, other):
         """Dot product of two vectors.
-
         Returns a scalar, the dot product of the two Vectors
 
         Parameters
@@ -143,27 +144,27 @@ class Vector(object):
 
         Parameters
         ==========
-
         other : Sympifyable
             The scalar to multiply this Vector with
 
         Examples
         ========
-
         >>> from sympy.physics.vector import ReferenceFrame
         >>> from sympy import Symbol
-        >>> N = ReferenceFrame('N')
-        >>> b = Symbol('b')
+        >>> N = ReferenceFrame('N')        >>> b = Symbol('b')
         >>> V = 10 * b * N.x
         >>> print(V)
         10*b*N.x
-
         """
-
+        if other == 0:
+            return Vector(0)
         newlist = [v for v in self.args]
         for i, v in enumerate(newlist):
             newlist[i] = (sympify(other) * newlist[i][0], newlist[i][1])
         return Vector(newlist)
+
+    def __rmul__(self, other):
+        return self.__mul__(other)
 
     def __ne__(self, other):
         return not self == other
@@ -171,9 +172,71 @@ class Vector(object):
     def __neg__(self):
         return self * -1
 
+    def __ne__(self, other):
+        return not self == other
+
+    def __neg__(self):
+        return self * -1
+
+    def __ne__(self, other):
+        return not self == other
+
+    def __neg__(self):
+        return self * -1
+
+    def __ne__(self, other):
+        return not self == other
+
+    def __neg__(self):
+        return self * -1
+
+    def __ne__(self, other):
+        return not self == other
+
+    def __neg__(self):
+        return self * -1
+
+    def __ne__(self, other):
+        return not self == other
+
+    def __neg__(self):
+        return self * -1
+
+    def __ne__(self, other):
+        return not self == other
+
+    def __neg__(self):
+        return self * -1
+
+    def __ne__(self, other):
+        return not self == other
+
+    def __neg__(self):
+        return self * -1
+
+    def __ne__(self, other):
+        return not self == other
+
+    def __neg__(self):
+        return self * -1
+
+    def __ne__(self, other):
+        return not self == other
+
+    def __neg__(self):
+        return self * -1
+
+    def __ne__(self, other):
+        return not self == other
+
+    def __neg__(self):
+        return self * -1
+        return self.__mul__(other)
+    def __neg__(self):
+        return self * -1
+
     def __or__(self, other):
         """Outer product between two Vectors.
-
         A rank increasing operation, which returns a Dyadic from two Vectors
 
         Parameters
@@ -723,4 +786,8 @@ class VectorTypeError(TypeError):
 def _check_vector(other):
     if not isinstance(other, Vector):
         raise TypeError('A Vector must be supplied')
+    return other
+    if not isinstance(other, Vector):
+        raise TypeError('A Vector must be supplied')
+    return other
     return other

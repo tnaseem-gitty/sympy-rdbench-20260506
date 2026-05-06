@@ -17,23 +17,62 @@ __all__ = ['cross', 'dot', 'express', 'time_derivative', 'outer',
 
 
 def cross(vec1, vec2):
-    """Cross product convenience wrapper for Vector.cross(): \n"""
+    """Cross product convenience wrapper for Vector.cross(): \n
+    Returns the cross product of two vectors.
+
+    Parameters
+    ==========
+    vec1 : Vector
+        The first vector in the cross product.
+    vec2 : Vector
+        The second vector in the cross product.
+
+    Returns
+    =======
+    Vector
+        The cross product of vec1 and vec2.
+
+    Examples
+    ========
+    >>> from sympy.physics.vector import ReferenceFrame, cross
+    >>> N = ReferenceFrame('N')
+    >>> cross(N.x, N.y)
+    N.z
+    """
     if not isinstance(vec1, (Vector, Dyadic)):
         raise TypeError('Cross product is between two vectors')
     return vec1 ^ vec2
-cross.__doc__ += Vector.cross.__doc__
 
 
 def dot(vec1, vec2):
-    """Dot product convenience wrapper for Vector.dot(): \n"""
+    """Dot product convenience wrapper for Vector.dot(): \n
+    Returns the dot product of two vectors.
+
+    Parameters
+    ==========
+    vec1 : Vector
+        The first vector in the dot product.
+    vec2 : Vector
+        The second vector in the dot product.
+
+    Returns
+    =======
+    Vector
+        The dot product of vec1 and vec2.
+
+    Examples
+    ========
+    >>> from sympy.physics.vector import ReferenceFrame, dot
+    >>> N = ReferenceFrame('N')
+    >>> dot(N.x, N.y)
+    0
+    """
     if not isinstance(vec1, (Vector, Dyadic)):
         raise TypeError('Dot product is between two vectors')
     return vec1 & vec2
-dot.__doc__ += Vector.dot.__doc__
 
 
-def express(expr, frame, frame2=None, variables=False):
-    """
+def express(expr, frame, frame2=None, variables=False):    """
     Global function for 'express' functionality.
 
     Re-expresses a Vector, scalar(sympyfiable) or Dyadic in given frame.
@@ -216,11 +255,31 @@ def outer(vec1, vec2):
     if not isinstance(vec1, Vector):
         raise TypeError('Outer product is between two Vectors')
     return vec1 | vec2
-outer.__doc__ += Vector.outer.__doc__
+outer.__doc__ = """
+    Returns the outer product of two vectors.
+
+    Parameters
+    ==========
+    vec1 : Vector
+        The first vector in the outer product.
+    vec2 : Vector
+        The second vector in the outer product.
+
+    Returns
+    =======
+    Dyadic
+        The outer product of vec1 and vec2.
+
+    Examples
+    ========
+    >>> from sympy.physics.vector import ReferenceFrame, outer
+    >>> N = ReferenceFrame('N')
+    >>> outer(N.x, N.y)
+    (N.x|N.y)
+    """
 
 
-def kinematic_equations(speeds, coords, rot_type, rot_order=''):
-    """Gives equations relating the qdot's to u's for a rotation type.
+def kinematic_equations(speeds, coords, rot_type, rot_order=''):    """Gives equations relating the qdot's to u's for a rotation type.
 
     Supply rotation type and order as in orient. Speeds are assumed to be
     body-fixed; if we are defining the orientation of B in A using by rot_type,
