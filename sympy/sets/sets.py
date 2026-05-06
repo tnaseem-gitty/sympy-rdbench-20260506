@@ -1717,13 +1717,22 @@ class Complement(Set, EvalfMixin):
     def reduce(A, B):
         """
         Simplify a :class:`Complement`.
-
         """
         if B == S.UniversalSet or A.is_subset(B):
             return EmptySet()
 
         if isinstance(B, Union):
             return Intersection(s.complement(A) for s in B.args)
+
+        if isinstance(A, FiniteSet):
+            # Handle the case where A contains both symbols and numbers
+            symbols = [elem for elem in A.args if elem.is_Symbol]
+            numbers = [elem for elem in A.args if not elem.is_Symbol]
+            
+            if symbols and numbers:
+                number_set = FiniteSet(*numbers)
+                symbol_set = FiniteSet(*symbols)
+                return Union(Complement(symbol_set, B), number_set - B)
 
         result = B._complement(A)
         if result != None:
