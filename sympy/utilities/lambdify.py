@@ -69,10 +69,10 @@ MPMATH_TRANSLATIONS = {
     "Ci": "ci",
     "RisingFactorial": "rf",
     "FallingFactorial": "ff",
+    "Rational": "mpf"
 }
 
 NUMPY_TRANSLATIONS = {}
-
 TENSORFLOW_TRANSLATIONS = {
     "Abs": "abs",
     "ceiling": "ceil",
@@ -145,13 +145,13 @@ def _import(module, reload="False"):
 
     # Add translated names to namespace
     for sympyname, translation in translations.items():
+        print(f"Translating {sympyname} to {translation}")
         namespace[sympyname] = namespace[translation]
-
-    # For computing the modulus of a sympy expression we use the builtin abs
+        namespace[sympyname] = namespace[translation]
+    print(namespace)
     # function, instead of the previously used fabs function for all
     # translation modules. This is because the fabs function in the math
-    # module does not accept complex valued arguments. (see issue 9474). The
-    # only exception, where we don't use the builtin abs function is the
+    # module does not accept complex valued arguments. (see issue 9474). The    # only exception, where we don't use the builtin abs function is the
     # mpmath translation module, because mpmath.fabs returns mpf objects in
     # contrast to abs().
     if 'Abs' not in namespace:

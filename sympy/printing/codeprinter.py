@@ -386,11 +386,11 @@ class CodePrinter(StrPrinter):
 
     _print_Expr = _print_Function
 
-    def _print_NumberSymbol(self, expr):
+    def _print_Rational(self, expr):
+        return "mpf(%s)" % self._print(expr.evalf())
         if self._settings.get("inline", False):
             return self._print(Float(expr.evalf(self._settings["precision"])))
-        else:
-            # A Number symbol that is not implemented here or with _printmethod
+        else:            # A Number symbol that is not implemented here or with _printmethod
             # is registered and evaluated
             self._number_symbols.add((expr,
                 Float(expr.evalf(self._settings["precision"]))))
