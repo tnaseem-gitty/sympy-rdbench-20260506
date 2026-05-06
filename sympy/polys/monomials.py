@@ -127,11 +127,10 @@ def itermonomials(variables, max_degrees, min_degrees=None):
                 for variable in item:
                     if variable != 1:
                         powers[variable] += 1
-                if max(powers.values()) >= min_degree:
+                if min_degree <= sum(powers.values()) <= max_degree:
                     monomials_list_comm.append(Mul(*item))
             yield from set(monomials_list_comm)
-        else:
-            monomials_list_non_comm = []
+        else:            monomials_list_non_comm = []
             for item in product(variables, repeat=max_degree):
                 powers = dict()
                 for variable in variables:
