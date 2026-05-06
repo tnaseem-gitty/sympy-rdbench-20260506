@@ -214,11 +214,10 @@ def diophantine(eq, param=symbols("t", integer=True), syms=None,
         # the factoring step
         v, c, t = classify_diop(eq)
 
-        # check for permute sign
+        syms = sorted(syms, key=default_sort_key)
         if permute:
             len_var = len(v)
-            permute_signs_for = [
-                'general_sum_of_squares',
+            permute_signs_for = [                'general_sum_of_squares',
                 'general_sum_of_even_powers']
             permute_signs_check = [
                 'homogeneous_ternary_quadratic',
