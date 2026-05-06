@@ -47,7 +47,7 @@ from __future__ import print_function, division
 
 from sympy import (log, sqrt, pi, S, Dummy, Interval, sympify, gamma,
                    Piecewise, And, Eq, binomial, factorial, Sum, floor, Abs,
-                   Lambda, Basic, lowergamma, erf, erfc, I)
+                   Lambda, Basic, lowergamma, erf, erfc, I, asin)
 from sympy import beta as beta_fn
 from sympy import cos, exp, besseli
 from sympy.stats.crv import (SingleContinuousPSpace, SingleContinuousDistribution,
@@ -97,7 +97,6 @@ __all__ = ['ContinuousRV',
 'Weibull',
 'WignerSemicircle'
 ]
-
 
 
 def ContinuousRV(symbol, density, set=Interval(-oo, oo)):
@@ -153,6 +152,9 @@ class ArcsinDistribution(SingleContinuousDistribution):
     def pdf(self, x):
         return 1/(pi*sqrt((x - self.a)*(self.b - x)))
 
+    def _cdf(self, x):
+        a, b = self.a, self.b
+        return (2/pi) * asin(sqrt((x - a)/(b - a)))
 def Arcsin(name, a=0, b=1):
     r"""
     Create a Continuous Random Variable with an arcsin distribution.
@@ -669,6 +671,10 @@ class DagumDistribution(SingleContinuousDistribution):
     def pdf(self, x):
         p, a, b = self.p, self.a, self.b
         return a*p/x*((x/b)**(a*p)/(((x/b)**a + 1)**(p + 1)))
+
+    def _cdf(self, x):
+        p, a, b = self.p, self.a, self.b
+        return (1 + (x/b)**(-a))**(-p)
 
 
 def Dagum(name, p, a, b):
