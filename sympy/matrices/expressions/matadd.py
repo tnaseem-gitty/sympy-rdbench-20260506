@@ -76,9 +76,10 @@ matrix_of = lambda arg: unpack(arg.as_coeff_mmul()[1])
 def combine(cnt, mat):
     if cnt == 1:
         return mat
+    elif cnt == -1:
+        return -mat
     else:
         return cnt * mat
-
 
 def merge_explicit(matadd):
     """ Merge explicit MatrixBase arguments

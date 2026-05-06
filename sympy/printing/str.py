@@ -46,33 +46,36 @@ class StrPrinter(Printer):
         else:
             return str(expr)
 
-    def _print_Add(self, expr, order=None):
-        if self.order == 'none':
-            terms = list(expr.args)
-        else:
-            terms = self._as_ordered_terms(expr, order=order)
+def _print_Add(self, expr, order=None):
+    if self.order == 'none':
+        terms = list(expr.args)
+    else:
+        terms = self._as_ordered_terms(expr, order=order)
 
-        PREC = precedence(expr)
-        l = []
-        for term in terms:
-            t = self._print(term)
-            if t.startswith('-'):
-                sign = "-"
-                t = t[1:]
-            else:
-                sign = "+"
-            if precedence(term) < PREC:
-                l.extend([sign, "(%s)" % t])
-            else:
-                l.extend([sign, t])
-        sign = l.pop(0)
-        if sign == '+':
-            sign = ""
-        return sign + ' '.join(l)
+    PREC = precedence(expr)
+    l = []
+    for term in terms:
+        t = self._print(term)
+        if t.startswith('-'):
+            sign = "-"
+            t = t[1:]
+        else:
+            sign = "+"
+        if precedence(term) < PREC:
+            l.extend([sign, "(%s)" % t])
+        else:
+            l.extend([sign, t])
+    sign = l.pop(0)
+    if sign == '+':
+        sign = ""
+    result = sign + ' '.join(l)
+    return result.replace(' + -', ' - ').replace(' - -', ' + ')
+    return result.replace(' + -', ' - ').replace(' - -', ' + ')
+    return result.replace(' + -', ' - ').replace(' - -', ' + ')
+    return result.replace(' + -', ' - ')
 
     def _print_BooleanTrue(self, expr):
         return "True"
-
     def _print_BooleanFalse(self, expr):
         return "False"
 
