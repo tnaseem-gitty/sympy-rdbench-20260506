@@ -789,11 +789,13 @@ def symbols(names, *, cls=Symbol, **args) -> Any:
             return result[0]
 
         return tuple(result)
+    elif isinstance(names, (tuple, list, set)):
+        if len(names) == 1 and isinstance(names[0], (tuple, list)):
+            # Handle the case of nested tuple
+            return tuple(symbols(names[0], cls=cls, **args))
+        return type(names)(symbols(name, cls=cls, **args) for name in names)
     else:
-        for name in names:
-            result.append(symbols(name, **args))
-
-        return type(names)(result)
+        raise TypeError("names must be a string, tuple, list or set")
 
 
 def var(names, **args):
