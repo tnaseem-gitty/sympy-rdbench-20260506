@@ -1,8 +1,12 @@
-'''Functions returning normal forms of matrices'''
+from sympy import Matrix
+from sympy.matrices.normalforms import hermite_normal_form
+
+matrix = Matrix([[5, 8, 12], [0, 0, 1]])
+result = hermite_normal_form(matrix.T).T
+print(result)
 
 from sympy.polys.domains.integerring import ZZ
-from sympy.polys.polytools import Poly
-from sympy.polys.matrices import DomainMatrix
+from sympy.polys.polytools import Polyfrom sympy.polys.matrices import DomainMatrix
 from sympy.polys.matrices.normalforms import (
         smith_normal_form as _snf,
         invariant_factors as _invf,
