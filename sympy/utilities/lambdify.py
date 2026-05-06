@@ -49,10 +49,10 @@ MATH_TRANSLATIONS = {
     "ceiling": "ceil",
     "E": "e",
     "ln": "log",
+    "Mod": "mod"
 }
 
-# NOTE: This dictionary is reused in Function._eval_evalf to allow subclasses
-# of Function to automatically evalf.
+# NOTE: This dictionary is reused in Function._eval_evalf to allow subclasses# of Function to automatically evalf.
 MPMATH_TRANSLATIONS = {
     "Abs": "fabs",
     "elliptic_k": "ellipk",
@@ -928,11 +928,13 @@ def _get_namespace(m):
     """
     if isinstance(m, str):
         _import(m)
-        return MODULES[m][0]
+        namespace = MODULES[m][0]
+        if m == "math":
+            namespace["Mod"] = lambda x, y: x % y
+        return namespace
     elif isinstance(m, dict):
         return m
-    elif hasattr(m, "__dict__"):
-        return m.__dict__
+    elif hasattr(m, "__dict__"):        return m.__dict__
     else:
         raise TypeError("Argument must be either a string, dict or module but it is: %s" % m)
 
