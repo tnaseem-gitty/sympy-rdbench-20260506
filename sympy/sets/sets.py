@@ -1717,25 +1717,28 @@ class Complement(Set, EvalfMixin):
     def reduce(A, B):
         """
         Simplify a :class:`Complement`.
-
         """
+        print(f"Reducing Complement: A = {A}, B = {B}")
         if B == S.UniversalSet or A.is_subset(B):
             return EmptySet()
 
         if isinstance(B, Union):
             return Intersection(s.complement(A) for s in B.args)
 
+        if isinstance(A, FiniteSet) and isinstance(B, Interval):
+            new_elements = [elem for elem in A if not (elem.is_number and B.contains(elem))]
+            return FiniteSet(*new_elements)
         result = B._complement(A)
         if result != None:
-            return result
-        else:
+            return result        else:
             return Complement(A, B, evaluate=False)
 
     def _contains(self, other):
         A = self.args[0]
         B = self.args[1]
+        if other.is_Symbol:
+            return A.contains(other)
         return And(A.contains(other), Not(B.contains(other)))
-
 
 class EmptySet(with_metaclass(Singleton, Set)):
     """
