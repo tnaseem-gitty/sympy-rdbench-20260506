@@ -924,12 +924,11 @@ class Permutation(Basic):
         obj._size = size
         return obj
 
-    @staticmethod
-    def _af_new(perm):
+    @classmethod
+    def _af_new(cls, perm):
         """A method to produce a Permutation object from a list;
         the list is bound to the _array_form attribute, so it must
-        not be modified; this method is meant for internal use only;
-        the list ``a`` is supposed to be generated as a temporary value
+        not be modified; this method is meant for internal use only;        the list ``a`` is supposed to be generated as a temporary value
         in a method, so p = Perm._af_new(a) is the only object
         to hold a reference to ``a``::
 
@@ -944,11 +943,10 @@ class Permutation(Basic):
         Permutation([2, 1, 3, 0])
 
         """
-        p = Basic.__new__(Perm, perm)
+        p = Basic.__new__(cls, perm)
         p._array_form = perm
         p._size = len(perm)
         return p
-
     def _hashable_content(self):
         # the array_form (a list) is the Permutation arg, so we need to
         # return a tuple, instead
