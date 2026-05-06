@@ -207,16 +207,13 @@ class MatrixDeterminant(MatrixCommon):
 
             def entry(i, j):
                 ret = (pivot_val*tmp_mat[i, j + 1] - mat[pivot_pos, j + 1]*tmp_mat[i, 0]) / cumm
-                if not ret.is_Atom:
+                if not ret.is_Atom and not ret.has(S.NaN):
                     cancel(ret)
                 return ret
 
-            return sign*bareiss(self._new(mat.rows - 1, mat.cols - 1, entry), pivot_val)
-
         return cancel(bareiss(self))
 
-    def _eval_det_berkowitz(self):
-        """ Use the Berkowitz algorithm to compute the determinant."""
+    def _eval_det_berkowitz(self):        """ Use the Berkowitz algorithm to compute the determinant."""
         berk_vector = self._eval_berkowitz_vector()
         return (-1)**(len(berk_vector) - 1) * berk_vector[-1]
 
