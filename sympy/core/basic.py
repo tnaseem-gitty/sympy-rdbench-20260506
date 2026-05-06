@@ -10,9 +10,12 @@ from .compatibility import iterable, ordered
 from .singleton import S
 from .kind import UndefinedKind
 from ._print_helpers import Printable
+from sympy.logic.boolalg import Boolean
+from sympy.core.numbers import Float
+from .kind import UndefinedKind
+from ._print_helpers import Printable
 
 from inspect import getmro
-
 
 def as_Basic(expr):
     """Return expr as a Basic instance using strict sympify
@@ -342,14 +345,24 @@ class Basic(Printable, metaclass=ManagedProperties):
         if tself is not tother:
             try:
                 other = _sympify(other)
+                other = _sympify(other)
                 tother = type(other)
             except SympifyError:
                 return NotImplemented
 
+                from sympy.logic.boolalg import Boolean
+                if isinstance(self, Boolean) and isinstance(other, Float) and other == Float(0.0):
+                    return False
+                if isinstance(other, Boolean) and isinstance(self, Float) and self == Float(0.0):
+                    return False
+
+        if isinstance(self, Boolean) and isinstance(other, Float) and other == Float(0.0):
+            return False
+        if isinstance(other, Boolean) and isinstance(self, Float) and self == Float(0.0):
+            return False
             # As long as we have the ordering of classes (sympy.core),
             # comparing types will be slow in Python 2, because it uses
-            # __cmp__. Until we can remove it
-            # (https://github.com/sympy/sympy/issues/4269), we only compare
+            # __cmp__. Until we can remove it            # (https://github.com/sympy/sympy/issues/4269), we only compare
             # types in Python 2 directly if they actually have __ne__.
             if type(tself).__ne__ is not type.__ne__:
                 if tself != tother:

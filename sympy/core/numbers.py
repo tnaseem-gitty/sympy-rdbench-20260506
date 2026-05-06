@@ -1390,10 +1390,37 @@ class Float(Number):
             return not other
         if isinstance(other, Boolean):
             return False
+        if isinstance(other, Float) and other == Float(0.0):
+            return False
         if other.is_NumberSymbol:
             if other.is_irrational:
                 return False
             return other.__eq__(self)
+        return False
+        if isinstance(other, Float) and other == Float(0.0):
+            return False
+        if other.is_NumberSymbol:
+            if other.is_irrational:
+                return False
+            return other.__eq__(self)
+        return False
+        if isinstance(other, Float) and other == Float(0.0):
+            return False
+        if other.is_NumberSymbol:
+            if other.is_irrational:
+                return False
+            return other.__eq__(self)
+        if other.is_NumberSymbol:
+            if other.is_irrational:
+                return False
+            return other.__eq__(self)
+        if other.is_NumberSymbol:
+            if other.is_irrational:
+                return False
+            return other.__eq__(self)
+        if other.is_NumberSymbol:
+            if other.is_irrational:
+                return False            return other.__eq__(self)
         if other.is_Float:
             # comparison is exact
             # so Float(.1, 3) != Float(.1, 33)
