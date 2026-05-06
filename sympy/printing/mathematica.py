@@ -30,10 +30,9 @@ known_functions = {
     "acoth": [(lambda x: True, "ArcCoth")],
     "asech": [(lambda x: True, "ArcSech")],
     "acsch": [(lambda x: True, "ArcCsch")],
-    "conjugate": [(lambda x: True, "Conjugate")],
+    "Max": [(lambda *args: True, "Max")],
 
 }
-
 
 class MCodePrinter(CodePrinter):
     """A printer to convert python expressions to
@@ -98,14 +97,13 @@ class MCodePrinter(CodePrinter):
             cond_mfunc = self.known_functions[expr.func.__name__]
             for cond, mfunc in cond_mfunc:
                 if cond(*expr.args):
-                    return "%s[%s]" % (mfunc, self.stringify(expr.args, ", "))
-        return expr.func.__name__ + "[%s]" % self.stringify(expr.args, ", ")
-
-    def _print_Integral(self, expr):
+                    if expr.func.__name__ == "Max":
+                        return "%s[%s]" % (mfunc, ', '.join(self.doprint(arg) for arg in expr.args))
+                    return "%s[%s]" % (mfunc, ', '.join(self.doprint(arg) for arg in expr.args))
+        return expr.func.__name__ + "[%s]" % ', '.join(self.doprint(arg) for arg in expr.args)
         if len(expr.variables) == 1 and not expr.limits[0][1:]:
             args = [expr.args[0], expr.variables[0]]
-        else:
-            args = expr.args
+        else:            args = expr.args
         return "Hold[Integrate[" + ', '.join(self.doprint(a) for a in args) + "]]"
 
     def _print_Sum(self, expr):
