@@ -290,6 +290,9 @@ class Poly(Basic):
     @classmethod
     def _from_expr(cls, rep, opt):
         """Construct a polynomial from an expression. """
+        from sympy import Piecewise, preorder_traversal
+        if any(isinstance(arg, Piecewise) for arg in preorder_traversal(rep)):
+            raise PolynomialError("Cannot create Poly from Piecewise expression")
         rep, opt = _dict_from_expr(rep, opt)
         return cls._from_dict(rep, opt)
 
@@ -4395,6 +4398,12 @@ def _parallel_poly_from_expr(exprs, opt):
         raise PolificationFailed(opt, origs, exprs, True)
 
     for k in opt.gens:
+        if isinstance(k, Piecewise):
+            # Attempt to evaluate the Piecewise function
+            try:
+                k = k.evaluate()
+            except:
+                raise PolynomialError("Cannot evaluate Piecewise generator")
         if isinstance(k, Piecewise):
             raise PolynomialError("Piecewise generators do not make sense")
 
