@@ -910,11 +910,10 @@ class CCodeGen(CodeGen):
         type_args = []
         for arg in routine.arguments:
             name = self.printer.doprint(arg.name)
-            if arg.dimensions or isinstance(arg, ResultBase):
+            if arg.dimensions or isinstance(arg, ResultBase) or isinstance(arg, MatrixSymbol):
                 type_args.append((arg.get_datatype('C'), "*%s" % name))
             else:
-                type_args.append((arg.get_datatype('C'), name))
-        arguments = ", ".join([ "%s %s" % t for t in type_args])
+                type_args.append((arg.get_datatype('C'), name))        arguments = ", ".join([ "%s %s" % t for t in type_args])
         return "%s %s(%s)" % (ctype, routine.name, arguments)
 
     def _preprocessor_statements(self, prefix):
