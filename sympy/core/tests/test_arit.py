@@ -1624,11 +1624,10 @@ def test_Mod():
     i = Symbol('i', integer=True)
     assert (3*i*x) % (2*i*y) == i*Mod(3*x, 2*y)
     assert Mod(4*i, 4) == 0
-
+    assert Mod(3*i, 2) == Mod(i, 2)
     # issue 8677
     n = Symbol('n', integer=True, positive=True)
-    assert factorial(n) % n == 0
-    assert factorial(n + 2) % n == 0
+    assert factorial(n) % n == 0    assert factorial(n + 2) % n == 0
     assert (factorial(n + 4) % (n + 5)).func is Mod
 
     # modular exponentiation
