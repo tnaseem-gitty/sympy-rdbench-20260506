@@ -278,48 +278,22 @@ def intersection_sets(self, other): # noqa:F811
 
     if other == S.Reals:
         from sympy.core.function import expand_complex
-        from sympy.solvers.solvers import denoms, solve_linear
+        from sympy.solvers.solvers import solve
         from sympy.core.relational import Eq
         f = self.lamda.expr
         n = self.lamda.variables[0]
 
-        n_ = Dummy(n.name, real=True)
-        f_ = f.subs(n, n_)
+        # Check if the ImageSet contains only real numbers
+        if f.is_real:
+            return self
+        elif f.is_complex:
+            # If the ImageSet contains complex numbers, intersect with Reals
+            real_part, imag_part = f.as_real_imag()
+            real_solutions = solve(Eq(imag_part, 0), n)
+            result = FiniteSet(*[f.subs(n, sol) for sol in real_solutions if sol.is_integer])
+            return result if result else EmptySet
 
-        re, im = f_.as_real_imag()
-        im = expand_complex(im)
-
-        re = re.subs(n_, n)
-        im = im.subs(n_, n)
-        ifree = im.free_symbols
-        lam = Lambda(n, re)
-        if im.is_zero:
-            # allow re-evaluation
-            # of self in this case to make
-            # the result canonical
-            pass
-        elif im.is_zero is False:
-            return S.EmptySet
-        elif ifree != {n}:
-            return None
-        else:
-            # univarite imaginary part in same variable
-            x, xis = zip(*[solve_linear(i, 0) for i in Mul.make_args(im) if n in i.free_symbols])
-            if x and all(i == n for i in x):
-                base_set -= FiniteSet(xis)
-            else:
-                base_set -= ConditionSet(n, Eq(im, 0), S.Integers)
-        # exclude values that make denominators 0
-        for i in denoms(f):
-            if i.has(n):
-                sol = list(zip(*[solve_linear(i, 0) for i in Mul.make_args(im) if n in i.free_symbols]))
-                if sol != []:
-                    x, xis = sol
-                    if x and all(i == n for i in x):
-                        base_set -= FiniteSet(xis)
-                else:
-                    base_set -= ConditionSet(n, Eq(i, 0), S.Integers)
-        return imageset(lam, base_set)
+        return None  # Return None if we can't determine the intersection
 
     elif isinstance(other, Interval):
         from sympy.solvers.solveset import (invert_real, invert_complex,

@@ -26,6 +26,8 @@ from sympy.utilities.exceptions import SymPyDeprecationWarning
 from sympy.utilities.iterables import iproduct, sift, roundrobin
 from sympy.utilities.misc import func_name, filldedent
 from mpmath import mpi, mpf
+# Remove the following line to avoid circular import
+# from sympy.sets.fancysets import ImageSet
 
 
 tfn = defaultdict(lambda: None, {
@@ -1313,42 +1315,12 @@ class Union(Set, LatticeOp):
     def __iter__(self):
         return roundrobin(*(iter(arg) for arg in self.args))
 
-
 class Intersection(Set, LatticeOp):
     """
-    Represents an intersection of sets as a :class:`Set`.
+    Represents an intersection of sets as a Set.
 
-    Examples
-    ========
-
-    >>> from sympy import Intersection, Interval
-    >>> Intersection(Interval(1, 3), Interval(2, 4))
-    Interval(2, 3)
-
-    We often use the .intersect method
-
-    >>> Interval(1,3).intersect(Interval(2,4))
-    Interval(2, 3)
-
-    See Also
-    ========
-
-    Union
-
-    References
-    ==========
-
-    .. [1] https://en.wikipedia.org/wiki/Intersection_%28set_theory%29
     """
     is_Intersection = True
-
-    @property
-    def identity(self):
-        return S.UniversalSet
-
-    @property
-    def zero(self):
-        return S.EmptySet
 
     def __new__(cls, *args, **kwargs):
         evaluate = kwargs.get('evaluate', global_parameters.evaluate)
@@ -1359,6 +1331,14 @@ class Intersection(Set, LatticeOp):
         # Reduce sets using known rules
         if evaluate:
             args = list(cls._new_args_filter(args))
+            # Check for ImageSet and Reals intersection
+            if len(args) == 2 and args[1] == S.Reals:
+                arg0 = args[0]
+                if arg0.__class__.__name__ == 'ImageSet':
+                    from sympy.sets.handlers.intersection import intersection_sets
+                    result = intersection_sets(arg0, args[1])
+                    if result is not None:
+                        return result
             return simplify_intersection(args)
 
         args = list(ordered(args, Set._infimum_key))
@@ -1383,7 +1363,6 @@ class Intersection(Set, LatticeOp):
     @property
     def _inf(self):
         raise NotImplementedError()
-
     @property
     def _sup(self):
         raise NotImplementedError()
