@@ -466,10 +466,10 @@ def kernS(s):
     XXX This hack should not be necessary once issue 4596 has been resolved.
     """
     import string
+    kern = None
     from random import choice
     from sympy.core.symbol import Symbol
-    hit = False
-    quoted = '"' in s or "'" in s
+    hit = False    quoted = '"' in s or "'" in s
     if '(' in s and not quoted:
         if s.count('(') != s.count(")"):
             raise SympifyError('unmatched left parenthesis')
@@ -512,12 +512,12 @@ def kernS(s):
             kern = '_'
             while kern in s:
                 kern += choice(string.ascii_letters + string.digits)
-            s = s.replace(' ', kern)
-        hit = kern in s
+            if kern is not None:
+                hit = kern in s
+        # hit = kern in s (this line is redundant and should be removed)
 
     for i in range(2):
-        try:
-            expr = sympify(s)
+        try:            expr = sympify(s)
             break
         except TypeError:  # the kern might cause unknown errors...
             if hit:
