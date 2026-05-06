@@ -175,11 +175,10 @@ class NDimArray(object):
         9
 
         """
-        return self._loop_size
+        return 1 if self._rank == 0 else self._loop_size
 
     @property
-    def shape(self):
-        """
+    def shape(self):        """
         Returns array shape (dimension).
 
         Examples
