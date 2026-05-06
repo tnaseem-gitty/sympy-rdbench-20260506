@@ -175,7 +175,10 @@ class Sum(AddWithLimits, ExprWithIntLimits):
             f = self.function
 
         if self.function.is_Matrix:
-            return self.expand().doit()
+            print("Before expansion:", self)
+            expanded = self.expand()
+            print("After expansion:", expanded)
+            return expanded.doit()
 
         for n, limit in enumerate(self.limits):
             i, a, b = limit
