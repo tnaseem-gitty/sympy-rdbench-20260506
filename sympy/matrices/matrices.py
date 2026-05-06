@@ -381,13 +381,12 @@ class MatrixDeterminant(MatrixCommon):
                          lambda i, j: self.cofactor(i, j, method))
 
     def det(self, method="bareiss"):
-        """Computes the determinant of a matrix.  If the matrix
+        """Computes the determinant of a matrix. If the matrix
         is at most 3x3, a hard-coded formula is used.
-        Otherwise, the determinant using the method `method`.
-
+        Otherwise, the determinant is computed using the method `method`.
 
         Possible values for "method":
-          bareis
+          bareiss
           berkowitz
           lu
         """
@@ -401,9 +400,6 @@ class MatrixDeterminant(MatrixCommon):
         if method not in ("bareiss", "berkowitz", "lu"):
             raise ValueError("Determinant method '%s' unrecognized" % method)
 
-        # if methods were made internal and all determinant calculations
-        # passed through here, then these lines could be factored out of
-        # the method routines
         if self.rows != self.cols:
             raise NonSquareMatrixError()
 
@@ -421,6 +417,9 @@ class MatrixDeterminant(MatrixCommon):
                    - self[0, 2] * self[1, 1] * self[2, 0]
                    - self[0, 0] * self[1, 2] * self[2, 1]
                    - self[0, 1] * self[1, 0] * self[2, 2])
+
+        if any(isinstance(e, Symbol) for e in self):
+            method = "berkowitz"
 
         if method == "bareiss":
             return self._eval_det_bareiss()
