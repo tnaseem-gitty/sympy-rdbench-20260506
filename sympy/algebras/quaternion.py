@@ -532,11 +532,10 @@ class Quaternion(Expr):
         m12 = 2*s*(q.c*q.d + q.b*q.a)
 
         m20 = 2*s*(q.b*q.d - q.c*q.a)
-        m21 = 2*s*(q.c*q.d + q.b*q.a)
+        m21 = 2*s*(q.c*q.d - q.b*q.a)
         m22 = 1 - 2*s*(q.b**2 + q.c**2)
 
-        if not v:
-            return Matrix([[m00, m01, m02], [m10, m11, m12], [m20, m21, m22]])
+        if not v:            return Matrix([[m00, m01, m02], [m10, m11, m12], [m20, m21, m22]])
 
         else:
             (x, y, z) = v
