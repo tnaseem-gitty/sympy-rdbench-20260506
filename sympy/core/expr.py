@@ -1,8 +1,177 @@
-from __future__ import print_function, division
+from sympy.core.symbol import Symbol
+from sympy.physics.quantum.tensorproduct import TensorProduct as tp
+from sympy.physics.quantum.tensorproduct import tensor_product_simp as tps
+from sympy.physics.paulialgebra import Pauli
+
+a = Symbol('a', commutative=False)
+
+t1 = tp(1,1)*tp(1,1)
+print(t1)
+print(tps(t1))
+print(t1.expand(tensorproduct=True))
+print(tps(tp(1,1)*tp(1,a)).subs(a, 1))
+
+t2 = tp(1,Pauli(3))*tp(1,Pauli(3))
+print(t2)
+print(tps(t2))
+print(t2.expand(tensorproduct=True))
+print(tps(tp(1,Pauli(3))*tp(1,a)).subs(a, Pauli(3)))
+
+print("Hints passed to expand:", t1.expand.__code__.co_varnames)
+from sympy.physics.quantum.tensorproduct import TensorProduct as tp
+from sympy.physics.quantum.tensorproduct import tensor_product_simp as tps
+from sympy.physics.paulialgebra import Pauli
+
+a = Symbol('a', commutative=False)
+
+t1 = tp(1,1)*tp(1,1)
+print(t1)
+print(tps(t1))
+print(t1.expand(tensorproduct=True))
+print(tps(tp(1,1)*tp(1,a)).subs(a, 1))
+
+t2 = tp(1,Pauli(3))*tp(1,Pauli(3))
+print(t2)
+print(tps(t2))
+print(t2.expand(tensorproduct=True))
+print(tps(tp(1,Pauli(3))*tp(1,a)).subs(a, Pauli(3)))
+
+print("Hints passed to expand:", t1.expand.__code__.co_varnames)
+from sympy.physics.quantum.tensorproduct import TensorProduct as tp
+from sympy.physics.quantum.tensorproduct import tensor_product_simp as tps
+from sympy.physics.paulialgebra import Pauli
+
+a = Symbol('a', commutative=False)
+
+t1 = tp(1,1)*tp(1,1)
+print(t1)
+print(tps(t1))
+print(t1.expand(tensorproduct=True))
+print(tps(tp(1,1)*tp(1,a)).subs(a, 1))
+
+t2 = tp(1,Pauli(3))*tp(1,Pauli(3))
+print(t2)
+print(tps(t2))
+print(t2.expand(tensorproduct=True))
+print(tps(tp(1,Pauli(3))*tp(1,a)).subs(a, Pauli(3)))
+
+print("Hints passed to expand:", t1.expand.__code__.co_varnames)
+from sympy.physics.quantum.tensorproduct import TensorProduct as tp
+from sympy.physics.quantum.tensorproduct import tensor_product_simp as tps
+from sympy.physics.paulialgebra import Pauli
+
+a = Symbol('a', commutative=False)
+
+t1 = tp(1,1)*tp(1,1)
+print(t1)
+print(tps(t1))
+print(t1.expand(tensorproduct=True))
+print(tps(tp(1,1)*tp(1,a)).subs(a, 1))
+
+t2 = tp(1,Pauli(3))*tp(1,Pauli(3))
+print(t2)
+print(tps(t2))
+print(t2.expand(tensorproduct=True))
+print(tps(tp(1,Pauli(3))*tp(1,a)).subs(a, Pauli(3)))
+
+print("Hints passed to expand:", t1.expand.__code__.co_varnames)
+from sympy.physics.quantum.tensorproduct import TensorProduct as tp
+from sympy.physics.quantum.tensorproduct import tensor_product_simp as tps
+from sympy.physics.paulialgebra import Pauli
+
+a = Symbol('a', commutative=False)
+
+t1 = tp(1,1)*tp(1,1)
+print(t1)
+print(tps(t1))
+print(t1.expand(tensorproduct=True))
+print(tps(tp(1,1)*tp(1,a)).subs(a, 1))
+
+t2 = tp(1,Pauli(3))*tp(1,Pauli(3))
+print(t2)
+print(tps(t2))
+print(t2.expand(tensorproduct=True))
+print(tps(tp(1,Pauli(3))*tp(1,a)).subs(a, Pauli(3)))
+
+print("Hints passed to expand:", t1.expand.__code__.co_varnames)
+from sympy.physics.quantum.tensorproduct import TensorProduct as tp
+from sympy.physics.quantum.tensorproduct import tensor_product_simp as tps
+from sympy.physics.paulialgebra import Pauli
+
+a = Symbol('a', commutative=False)
+
+t1 = tp(1,1)*tp(1,1)
+print(t1)
+print(tps(t1))
+print(t1.expand(tensorproduct=True))
+print(tps(tp(1,1)*tp(1,a)).subs(a, 1))
+
+t2 = tp(1,Pauli(3))*tp(1,Pauli(3))
+print(t2)
+print(tps(t2))
+print(t2.expand(tensorproduct=True))
+print(tps(tp(1,Pauli(3))*tp(1,a)).subs(a, Pauli(3)))
+
+print("Hints passed to expand:", t1.expand.__code__.co_varnames)
+from sympy.physics.quantum.tensorproduct import TensorProduct as tp
+from sympy.physics.quantum.tensorproduct import tensor_product_simp as tps
+from sympy.physics.paulialgebra import Pauli
+
+a = Symbol('a', commutative=False)
+
+t1 = tp(1,1)*tp(1,1)
+print(t1)
+print(tps(t1))
+print(t1.expand(tensorproduct=True))
+print(tps(tp(1,1)*tp(1,a)).subs(a, 1))
+
+t2 = tp(1,Pauli(3))*tp(1,Pauli(3))
+print(t2)
+print(tps(t2))
+print(t2.expand(tensorproduct=True))
+print(tps(tp(1,Pauli(3))*tp(1,a)).subs(a, Pauli(3)))
+
+print("Hints passed to expand:", t1.expand.__code__.co_varnames)
+from sympy.physics.quantum import TensorProduct as tp
+from sympy.physics.quantum import tensor_product_simp as tps
+from sympy.physics.paulialgebra import Pauli
+
+a = Symbol('a', commutative=False)
+
+t1 = tp(1,1)*tp(1,1)
+print(t1)
+print(tps(t1))
+print(t1.expand(tensorproduct=True))
+print(tps(tp(1,1)*tp(1,a)).subs(a, 1))
+
+t2 = tp(1,Pauli(3))*tp(1,Pauli(3))
+print(t2)
+print(tps(t2))
+print(t2.expand(tensorproduct=True))
+print(tps(tp(1,Pauli(3))*tp(1,a)).subs(a, Pauli(3)))
+
+print("Hints passed to expand:", t1.expand.__code__.co_varnames)
+from sympy.physics.quantum import TensorProduct as tp
+from sympy.physics.quantum import tensor_product_simp as tps
+from sympy.physics.paulialgebra import Pauli
+a = Symbol('a', commutative=False)
+
+t1 = tp(1,1)*tp(1,1)
+print(t1)
+print(tps(t1))
+print(t1.expand(tensorproduct=True))
+print(tps(tp(1,1)*tp(1,a)).subs(a, 1))
+
+t2 = tp(1,Pauli(3))*tp(1,Pauli(3))
+print(t2)
+print(tps(t2))
+print(t2.expand(tensorproduct=True))
+print(tps(tp(1,Pauli(3))*tp(1,a)).subs(a, Pauli(3)))
+
+print("Hints passed to expand:", t1.expand.__code__.co_varnames)
 
 from .sympify import sympify, _sympify, SympifyError
-from .basic import Basic, Atom
-from .singleton import S
+from .basic import Basic, Atomfrom .singleton import S
 from .evalf import EvalfMixin, pure_complex
 from .decorators import _sympifyit, call_highest_priority
 from .cache import cacheit
@@ -3029,11 +3198,10 @@ class Expr(Basic, EvalfMixin):
         ``False`` otherwise.
         """
         hit = False
-        # XXX: Hack to support non-Basic args
+        print(f"Expanding hint: {hint} on expr: {expr}")
         #              |
         #              V
-        if deep and getattr(expr, 'args', ()) and not expr.is_Atom:
-            sargs = []
+        if deep and getattr(expr, 'args', ()) and not expr.is_Atom:            sargs = []
             for arg in expr.args:
                 arg, arghit = Expr._expand_hint(arg, hint, **hints)
                 hit |= arghit
@@ -3044,20 +3212,30 @@ class Expr(Basic, EvalfMixin):
 
         if hasattr(expr, hint):
             newexpr = getattr(expr, hint)(**hints)
+            print(f"Calling hint: {hint} on expr: {expr}, newexpr: {newexpr}")
+            if newexpr != expr:
+                return (newexpr, True)
+            newexpr = getattr(expr, hint)(**hints)
             if newexpr != expr:
                 return (newexpr, True)
 
-        return (expr, hit)
+    def _eval_expand_tensorproduct(self, **hints):
+        from sympy.physics.quantum import TensorProduct
+        print(f"Expanding tensor product: {self}")
+        if isinstance(self, TensorProduct):
+            expanded_args = [arg.expand(**hints) for arg in self.args]
+            print(f"Expanded args: {expanded_args}")
+            return TensorProduct(*expanded_args), True
+        return self, False
 
     @cacheit
     def expand(self, deep=True, modulus=None, power_base=True, power_exp=True,
             mul=True, log=True, multinomial=True, basic=True, **hints):
         """
-        Expand an expression using hints.
+        print(f"Expanding with hints: {hints}")
 
         See the docstring of the expand() function in sympy.core.function for
         more information.
-
         """
         from sympy.simplify.radsimp import fraction
 
@@ -3117,10 +3295,12 @@ class Expr(Basic, EvalfMixin):
                     expr, '_eval_expand_log', deep=deep, **hints)
             if expr == was:
                 break
+            if hints.get('tensorproduct', False):
+                expr, _ = Expr._expand_hint(
+                    expr, '_eval_expand_tensorproduct', deep=deep, **hints)
 
         if modulus is not None:
             modulus = sympify(modulus)
-
             if not modulus.is_Integer or modulus <= 0:
                 raise ValueError(
                     "modulus must be a positive integer, got %s" % modulus)
